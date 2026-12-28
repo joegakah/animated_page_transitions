@@ -3,6 +3,7 @@ library;
 
 export 'src/animated_page_route.dart';
 export 'src/animated_transition.dart';
+export 'src/transitions/blinds_transition.dart';
 export 'src/transitions/checkerboard_transition.dart';
 export 'src/transitions/color_wipe_transition.dart';
 export 'src/transitions/dissolve_transition.dart';
