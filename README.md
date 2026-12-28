@@ -50,6 +50,7 @@ GoRoute(
 | `HoneycombTransition` | Hexagons spin into place, spreading from the tap | `cellRadius` 52, `backdrop` |
 | `GlitterTransition` | Small hexagons flip over in a glinting sweep | `cellRadius` 26, `direction` |
 | `VortexTransition` | A cloud of tiles spirals into place | `tileSize` 34, `direction`, `backdrop` |
+| `ShredTransition` | Thin shreds arrive from above and below | `strips` 28, `backdrop` |
 | `colors` | 3 blues and purple | Ring colors and ring count |
 | `duration` | 1100 ms | Speed of push and pop |
 | `curve` | `easeInOutCubic` | Easing of each ring |

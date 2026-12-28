@@ -13,4 +13,5 @@ export 'src/transitions/glitter_transition.dart';
 export 'src/transitions/honeycomb_transition.dart';
 export 'src/transitions/liquid_wave_transition.dart';
 export 'src/transitions/ripple_transition.dart';
+export 'src/transitions/shred_transition.dart';
 export 'src/transitions/vortex_transition.dart';

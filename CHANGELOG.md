@@ -11,6 +11,7 @@
 - Add `HoneycombTransition`: hexagons spin into place, spreading from the tap.
 - Add `GlitterTransition`: small hexagons flip over in a glinting sweep.
 - Add `VortexTransition`: a cloud of tiles spirals into place.
+- Add `ShredTransition`: thin shreds arrive from above and below.
 
 ## 0.1.0
 
