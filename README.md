@@ -1,6 +1,6 @@
 # animated_page_transition
 
-Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, and a liquid wave that can also splash. No third-party runtime dependencies.
+Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, a liquid wave that can also splash, and a falling foam splash. No third-party runtime dependencies.
 
 ## Install
 
@@ -116,6 +116,31 @@ context.pushAnimated(
 | `duration` | 1100 ms | Speed of push and pop |
 | `curve` | `easeInOutCubic` | Easing of each layer and the page |
 | `stagger` | 0.12 | Delay between layers |
+
+## Foam splash
+
+`FoamSplashTransition` drops a streak of foam onto the screen. It bursts into big blobs that cover everything, then rises to reveal the new page, breaking into drips and droplets that float up and vanish. It is drawn flat in two tones, with a thick rim under each blob and a drop shadow.
+
+```dart
+context.pushAnimated(
+  const NextPage(),
+  transition: const FoamSplashTransition(
+    color: Color(0xFF57BBB0),
+    borderColor: Color(0xFF136862),
+  ),
+);
+```
+
+| `FoamSplashTransition` field | Default | Effect |
+|---|---|---|
+| `color` | light teal | Face of each blob |
+| `borderColor` | dark teal | Rim around the blobs |
+| `shadowColor` | 40% black | Drop shadow. Transparent turns it off |
+| `rim` | 0.2 | Rim thickness as a fraction of blob size, 0 to 0.5 |
+| `droplets` | 60 | Loose droplets left behind. 0 also removes the drip strings |
+| `duration` | 2500 ms | Speed of push and pop |
+
+`tapPosition` is ignored, because the foam always falls from the top. Pop plays the animation backwards.
 
 ## Run the example
 

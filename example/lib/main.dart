@@ -44,6 +44,7 @@ const _kinds = <_Kind>[
   _Kind('Ripple', Icons.water_drop_outlined, 'Wavy rings spread out'),
   _Kind('Wipe', Icons.format_color_fill, 'Blocks sweep across'),
   _Kind('Wave', Icons.waves, 'Liquid rolls or splashes in'),
+  _Kind('Foam', Icons.bubble_chart_outlined, 'Foam splashes down and rises'),
 ];
 
 const _palettes = <String, List<Color>>{
@@ -85,6 +86,7 @@ class _HomePageState extends State<HomePage> {
   RippleTransition _ripple = const RippleTransition();
   ColorWipeTransition _wipe = const ColorWipeTransition();
   LiquidWaveTransition _wave = const LiquidWaveTransition();
+  FoamSplashTransition _foam = const FoamSplashTransition();
   String _palette = 'Ocean';
   String _curve = 'Smooth';
   String _direction = 'Left to right';
@@ -92,12 +94,14 @@ class _HomePageState extends State<HomePage> {
   AnimatedTransition get _current => switch (_kind) {
         'Wipe' => _wipe,
         'Wave' => _wave,
+        'Foam' => _foam,
         _ => _ripple,
       };
 
   List<Color> get _colors => switch (_kind) {
         'Wipe' => _wipe.colors,
         'Wave' => _wave.colors,
+        'Foam' => [_foam.color, _foam.borderColor],
         _ => _ripple.colors,
       };
 
@@ -134,6 +138,12 @@ class _HomePageState extends State<HomePage> {
         curve: curve,
         stagger: stagger,
         colors: colors,
+      );
+      // Foam has one face and one rim color, taken from the palette.
+      _foam = _foam.copyWith(
+        duration: duration,
+        color: colors?[0],
+        borderColor: colors?[1],
       );
     });
   }
@@ -367,10 +377,12 @@ class _HomePageState extends State<HomePage> {
           _direction = name!;
           _setDirection(_directions[name]!);
         }),
-      _dropdownRow('Easing', _curve, _curves.keys, (name) {
-        _curve = name!;
-        _setShared(curve: _curves[name]);
-      }),
+      // The foam has its own fall, splash and rise timing.
+      if (_kind != 'Foam')
+        _dropdownRow('Easing', _curve, _curves.keys, (name) {
+          _curve = name!;
+          _setShared(curve: _curves[name]);
+        }),
     ];
   }
 
@@ -383,13 +395,14 @@ class _HomePageState extends State<HomePage> {
         3000,
         (v) => _setShared(duration: Duration(milliseconds: v.round())),
       ),
-      _slider(
-        'Block delay',
-        _stagger,
-        0,
-        0.25,
-        (v) => _setShared(stagger: v),
-      ),
+      if (_kind != 'Foam')
+        _slider(
+          'Block delay',
+          _stagger,
+          0,
+          0.25,
+          (v) => _setShared(stagger: v),
+        ),
     ];
   }
 
@@ -470,6 +483,23 @@ class _HomePageState extends State<HomePage> {
             value: _wave.droplets,
             onChanged: (v) =>
                 setState(() => _wave = _wave.copyWith(droplets: v)),
+          ),
+        ];
+      case 'Foam':
+        return [
+          _slider(
+            'Rim',
+            _foam.rim,
+            0,
+            0.5,
+            (v) => setState(() => _foam = _foam.copyWith(rim: v)),
+          ),
+          _slider(
+            'Droplets',
+            _foam.droplets.toDouble(),
+            0,
+            150,
+            (v) => setState(() => _foam = _foam.copyWith(droplets: v.round())),
           ),
         ];
       default:
