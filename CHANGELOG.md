@@ -13,6 +13,7 @@
 - Add `VortexTransition`: a cloud of tiles spirals into place.
 - Add `ShredTransition`: thin shreds arrive from above and below.
 - The slideshow effects take a list of `colors`.
+- Add `SceneTransition`, for effects that move both pages, and `TransitionPreview`. The minimum Flutter version is now 3.27.
 
 ## 0.1.0
 

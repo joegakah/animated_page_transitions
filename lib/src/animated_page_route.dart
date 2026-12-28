@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'animated_transition.dart';
+import 'outgoing_page.dart';
 import 'transitions/ripple_transition.dart';
 
 /// A route that opens [page] with an animated transition. For `Navigator.push`.
@@ -23,6 +24,18 @@ class AnimatedPageRoute<T> extends PageRouteBuilder<T> {
   /// Start of the transition in the navigator's coordinates. Null means center.
   final Offset? origin;
 
+  final _outgoing = OutgoingPage();
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      transition.needsOutgoingPage ? _outgoing.delegate : null;
+
+  @override
+  void dispose() {
+    _outgoing.dispose();
+    super.dispose();
+  }
+
   @override
   Widget buildTransitions(
     BuildContext context,
@@ -30,7 +43,13 @@ class AnimatedPageRoute<T> extends PageRouteBuilder<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return transition.build(context, animation, origin, child);
+    return OutgoingPageScope(
+      outgoing: _outgoing,
+      child: Builder(
+        builder: (context) =>
+            transition.build(context, animation, origin, child),
+      ),
+    );
   }
 }
 
@@ -66,6 +85,18 @@ class _AnimatedRoute<T> extends PageRoute<T> {
 
   AnimatedPage<T> get _page => settings as AnimatedPage<T>;
 
+  final _outgoing = OutgoingPage();
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      _page.transition.needsOutgoingPage ? _outgoing.delegate : null;
+
+  @override
+  void dispose() {
+    _outgoing.dispose();
+    super.dispose();
+  }
+
   @override
   Color? get barrierColor => null;
 
@@ -94,7 +125,13 @@ class _AnimatedRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return _page.transition.build(context, animation, _page.origin, child);
+    return OutgoingPageScope(
+      outgoing: _outgoing,
+      child: Builder(
+        builder: (context) =>
+            _page.transition.build(context, animation, _page.origin, child),
+      ),
+    );
   }
 }
 

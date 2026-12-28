@@ -169,6 +169,18 @@ context.pushAnimated(
 | Transition | Effect | Settings and defaults |
 |---|---|---|
 
+## Moving both pages
+
+These effects move the old page as well as the new one. They draw pictures of both pages while animating, so anything changing on them is frozen until the transition ends, and platform views cannot be captured. Pop plays the effect backwards.
+
+```dart
+context.pushAnimated(const NextPage(), transition: const CubeTransition());
+```
+
+Each takes `duration`, `direction`, `colors` (washed over the moving pages, empty by default) and `backdrop` (seen where neither page covers the screen), and has a `copyWith`. They work with `AnimatedPageRoute`, `AnimatedPage` and `context.pushAnimated`, and the page you are leaving can be any modal route, such as a `MaterialPageRoute`. To show one without a `Navigator`, use `TransitionPreview`.
+
+To write your own, extend `SceneTransition` and draw the frame in `paint`. `Scene` has helpers for flat pages (`draw`), 3D placement (`place`), bending sheets (`sheet`) and shards (`triangle`).
+
 ## Run the example
 
 The example is a small studio: pick a transition, play, loop or scrub it in the preview, and change its colors, motion and shape.
