@@ -181,6 +181,21 @@ Each takes `duration`, `direction`, `colors` (washed over the moving pages, empt
 
 To write your own, extend `SceneTransition` and draw the frame in `paint`. `Scene` has helpers for flat pages (`draw`), 3D placement (`place`), bending sheets (`sheet`) and shards (`triangle`).
 
+### Subtle
+
+| Transition | Effect |
+|---|---|
+| `CrossFadeTransition` | The old page fades into the new one. |
+| `PushTransition` | The new page pushes the old one off the screen. |
+| `SplitTransition` | The old page parts from the middle to show the new one. |
+| `RevealTransition` | The old page drifts away as it fades, and the new one settles in. |
+| `CutTransition` | A hard cut through black. |
+| `RandomBarsTransition` | The new page appears in thin bars, in random order. |
+| `ShapeTransition` | The new page opens in a circle that grows from the tap. |
+| `UncoverTransition` | The old page slides away from over the new one. |
+| `CoverTransition` | The new page slides in over the old one. |
+| `FlashTransition` | A burst of light, behind which the page changes. |
+
 ## Run the example
 
 The example is a small studio: pick a transition, play, loop or scrub it in the preview, and change its colors, motion and shape.

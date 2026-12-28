@@ -14,6 +14,7 @@
 - Add `ShredTransition`: thin shreds arrive from above and below.
 - The slideshow effects take a list of `colors`.
 - Add `SceneTransition`, for effects that move both pages, and `TransitionPreview`. The minimum Flutter version is now 3.27.
+- Add the subtle slideshow effects: `CrossFadeTransition`, `PushTransition`, `SplitTransition`, `RevealTransition`, `CutTransition`, `RandomBarsTransition`, `ShapeTransition`, `UncoverTransition`, `CoverTransition`, `FlashTransition`.
 
 ## 0.1.0
 
