@@ -32,34 +32,39 @@ Path liquidCoverPath(
   final breadth = horizontal ? size.height : size.width;
   final reach = length * p;
 
-  // Maps a distance from the starting edge and a position across the front
-  // to a point on screen.
-  Offset point(double front, double across) {
-    switch (direction) {
-      case WipeDirection.leftToRight:
-        return Offset(front, across);
-      case WipeDirection.rightToLeft:
-        return Offset(size.width - front, across);
-      case WipeDirection.topToBottom:
-        return Offset(across, front);
-      case WipeDirection.bottomToTop:
-        return Offset(across, size.height - front);
-    }
-  }
-
   const steps = 120;
-  final start = point(0, 0);
+  final start = liquidPointAt(size, direction, 0, 0);
   final path = Path()..moveTo(start.dx, start.dy);
   for (var i = 0; i <= steps; i++) {
     final u = i / steps;
     final front = (reach + length * lobe(u, p)).clamp(0.0, length);
-    final q = point(front, breadth * u);
+    final q = liquidPointAt(size, direction, front, breadth * u);
     path.lineTo(q.dx, q.dy);
   }
   // Walk back along the starting edge to close the shape.
-  final end = point(0, breadth);
+  final end = liquidPointAt(size, direction, 0, breadth);
   path.lineTo(end.dx, end.dy);
   return path..close();
+}
+
+/// Maps a distance from the starting edge of [direction] and a position
+/// [across] that edge to a point on screen.
+Offset liquidPointAt(
+  Size size,
+  WipeDirection direction,
+  double front,
+  double across,
+) {
+  switch (direction) {
+    case WipeDirection.leftToRight:
+      return Offset(front, across);
+    case WipeDirection.rightToLeft:
+      return Offset(size.width - front, across);
+    case WipeDirection.topToBottom:
+      return Offset(across, front);
+    case WipeDirection.bottomToTop:
+      return Offset(across, size.height - front);
+  }
 }
 
 /// The path of the layer at [index] when its progress is [progress].

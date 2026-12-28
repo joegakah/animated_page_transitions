@@ -14,11 +14,37 @@ class TransitionDemoApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF4361EE)),
+      theme: ThemeData(
+        colorSchemeSeed: const Color(0xFF4361EE),
+        useMaterial3: true,
+        cardTheme: const CardThemeData(
+          elevation: 0,
+          margin: EdgeInsets.zero,
+        ),
+      ),
       home: const HomePage(),
     );
   }
 }
+
+// ------------------------------------------------------------
+// Options
+// ------------------------------------------------------------
+
+/// One picker card per transition.
+class _Kind {
+  const _Kind(this.name, this.icon, this.blurb);
+
+  final String name;
+  final IconData icon;
+  final String blurb;
+}
+
+const _kinds = <_Kind>[
+  _Kind('Ripple', Icons.water_drop_outlined, 'Wavy rings spread out'),
+  _Kind('Wipe', Icons.format_color_fill, 'Blocks sweep across'),
+  _Kind('Wave', Icons.waves, 'Liquid rolls or splashes in'),
+];
 
 const _palettes = <String, List<Color>>{
   'Ocean': [Color(0xFF4CC9F0), Color(0xFF4361EE), Color(0xFF7209B7)],
@@ -42,6 +68,10 @@ const _directions = <String, WipeDirection>{
   'Bottom to top': WipeDirection.bottomToTop,
 };
 
+// ------------------------------------------------------------
+// Home page
+// ------------------------------------------------------------
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -50,13 +80,11 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // One of 'Ripple', 'Wipe', 'Wave', 'Wash' or 'Foam'.
+  // One of the names in [_kinds].
   String _kind = 'Ripple';
   RippleTransition _ripple = const RippleTransition();
   ColorWipeTransition _wipe = const ColorWipeTransition();
   LiquidWaveTransition _wave = const LiquidWaveTransition();
-  LiquidWashTransition _wash = const LiquidWashTransition();
-  FoamWaveTransition _foam = const FoamWaveTransition();
   String _palette = 'Ocean';
   String _curve = 'Smooth';
   String _direction = 'Left to right';
@@ -64,60 +92,22 @@ class _HomePageState extends State<HomePage> {
   AnimatedTransition get _current => switch (_kind) {
         'Wipe' => _wipe,
         'Wave' => _wave,
-        'Wash' => _wash,
-        'Foam' => _foam,
         _ => _ripple,
       };
 
   List<Color> get _colors => switch (_kind) {
         'Wipe' => _wipe.colors,
         'Wave' => _wave.colors,
-        'Wash' => _wash.colors,
-        'Foam' => _foam.colors,
         _ => _ripple.colors,
       };
 
   double get _stagger => switch (_kind) {
         'Wipe' => _wipe.stagger,
         'Wave' => _wave.stagger,
-        'Wash' => _wash.stagger,
-        'Foam' => _foam.stagger,
         _ => _ripple.stagger,
       };
 
-  bool get _hasDirection =>
-      _kind == 'Wipe' || _kind == 'Wave' || _kind == 'Wash';
-
-  Widget _slider(
-    String label,
-    double value,
-    double min,
-    double max,
-    ValueChanged<double> onChanged, {
-    int? divisions,
-  }) {
-    return Row(
-      children: [
-        SizedBox(width: 110, child: Text(label)),
-        Expanded(
-          child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: divisions,
-            onChanged: onChanged,
-          ),
-        ),
-        SizedBox(
-          width: 48,
-          child: Text(
-            value.toStringAsFixed(max <= 1 ? 2 : 0),
-            textAlign: TextAlign.end,
-          ),
-        ),
-      ],
-    );
-  }
+  bool get _hasDirection => _kind == 'Wipe' || _kind == 'Wave';
 
   // Duration, easing, block delay and colors are shared by every transition.
   void _setShared({
@@ -145,234 +135,405 @@ class _HomePageState extends State<HomePage> {
         stagger: stagger,
         colors: colors,
       );
-      _wash = _wash.copyWith(
-        duration: duration,
-        curve: curve,
-        stagger: stagger,
-        colors: colors,
-      );
-      _foam = _foam.copyWith(
-        duration: duration,
-        curve: curve,
-        stagger: stagger,
-        colors: colors,
-      );
     });
   }
 
-  // Direction applies to the wipe and both liquid transitions.
+  // Direction applies to the wipe and the wave.
   void _setDirection(WipeDirection direction) {
     setState(() {
       _wipe = _wipe.copyWith(direction: direction);
       _wave = _wave.copyWith(direction: direction);
-      _wash = _wash.copyWith(direction: direction);
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Page transitions')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+  // ----------------------------------------------------------
+  // Pieces
+  // ----------------------------------------------------------
+
+  Widget _sectionCard(String title, List<Widget> children) {
+    return Card(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _slider(
+    String label,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> onChanged, {
+    int? divisions,
+  }) {
+    final text = value.toStringAsFixed(max <= 1 ? 2 : 0);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'Ripple', label: Text('Ripple')),
-              ButtonSegment(value: 'Wipe', label: Text('Wipe')),
-              ButtonSegment(value: 'Wave', label: Text('Wave')),
-              ButtonSegment(value: 'Wash', label: Text('Wash')),
-              ButtonSegment(value: 'Foam', label: Text('Foam')),
-            ],
-            selected: {_kind},
-            onSelectionChanged: (selection) =>
-                setState(() => _kind = selection.first),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final entry in _palettes.entries)
-                ChoiceChip(
-                  label: Text(entry.key),
-                  avatar: CircleAvatar(backgroundColor: entry.value[1]),
-                  showCheckmark: false,
-                  selected: _palette == entry.key,
-                  onSelected: (_) {
-                    _palette = entry.key;
-                    _setShared(colors: entry.value);
-                  },
-                ),
+              Text(label),
+              Text(
+                text,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+              ),
             ],
           ),
-          const SizedBox(height: 16),
-          if (_hasDirection)
-            Row(
+          Slider(
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            divisions: divisions,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dropdownRow(
+    String label,
+    String value,
+    Iterable<String> names,
+    ValueChanged<String?> onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          DropdownButton<String>(
+            value: value,
+            underline: const SizedBox.shrink(),
+            items: [
+              for (final name in names)
+                DropdownMenuItem(value: name, child: Text(name)),
+            ],
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Preview gradients need at least two colors.
+  List<Color> get _gradient {
+    final c = _colors;
+    if (c.isEmpty) return const [Color(0xFF9E9E9E), Color(0xFF616161)];
+    if (c.length == 1) return [c.first, c.first];
+    return c;
+  }
+
+  Widget _picker() {
+    final scheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        for (final kind in _kinds)
+          SizedBox(
+            width: 150,
+            child: Card(
+              color: _kind == kind.name
+                  ? scheme.primaryContainer
+                  : scheme.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color:
+                      _kind == kind.name ? scheme.primary : Colors.transparent,
+                  width: 2,
+                ),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => setState(() => _kind = kind.name),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(kind.icon, color: scheme.primary),
+                      const SizedBox(height: 10),
+                      Text(
+                        kind.name,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        kind.blurb,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _preview() {
+    final theme = Theme.of(context);
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: GestureDetector(
+        // The ripple starts exactly where you tap. The others ignore the tap.
+        onTapUp: (details) => context.pushAnimated<void>(
+          const SecondPage(),
+          transition: _current,
+          tapPosition: details.globalPosition,
+        ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: _gradient,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _gradient.last.withValues(alpha: 0.35),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(width: 110, child: Text('Direction')),
-                DropdownButton<String>(
-                  value: _direction,
-                  items: [
-                    for (final name in _directions.keys)
-                      DropdownMenuItem(value: name, child: Text(name)),
-                  ],
-                  onChanged: (name) {
-                    _direction = name!;
-                    _setDirection(_directions[name]!);
-                  },
+                Text(
+                  _kind,
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Tap to open',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
                 ),
               ],
             ),
-          Row(
-            children: [
-              const SizedBox(width: 110, child: Text('Easing')),
-              DropdownButton<String>(
-                value: _curve,
-                items: [
-                  for (final name in _curves.keys)
-                    DropdownMenuItem(value: name, child: Text(name)),
-                ],
-                onChanged: (name) {
-                  _curve = name!;
-                  _setShared(curve: _curves[name]);
-                },
-              ),
-            ],
           ),
-          _slider(
-            'Duration (ms)',
-            _current.duration.inMilliseconds.toDouble(),
-            300,
-            3000,
-            (v) => _setShared(duration: Duration(milliseconds: v.round())),
-          ),
-          _slider(
-            'Block delay',
-            _stagger,
-            0,
-            0.25,
-            (v) => _setShared(stagger: v),
-          ),
-          if (_kind == 'Ripple') ...[
-            _slider(
-              'Wave height',
-              _ripple.waveHeight,
-              0,
-              60,
-              (v) => setState(() => _ripple = _ripple.copyWith(waveHeight: v)),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _styleControls() {
+    return [
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final entry in _palettes.entries)
+            ChoiceChip(
+              label: Text(entry.key),
+              avatar: CircleAvatar(backgroundColor: entry.value[1]),
+              showCheckmark: false,
+              selected: _palette == entry.key,
+              onSelected: (_) {
+                _palette = entry.key;
+                _setShared(colors: entry.value);
+              },
             ),
-            _slider(
-              'Wave count',
-              _ripple.waveCount.toDouble(),
-              2,
-              16,
-              (v) => setState(
-                () => _ripple = _ripple.copyWith(waveCount: v.round()),
-              ),
-            ),
-            _slider(
-              'Wave spins',
-              _ripple.waveSpins,
-              -3,
-              3,
-              (v) => setState(() => _ripple = _ripple.copyWith(waveSpins: v)),
-            ),
-          ],
-          if (_kind == 'Wipe')
-            _slider(
-              'Curvature',
-              _wipe.curvature,
-              -0.5,
-              0.5,
-              (v) => setState(() => _wipe = _wipe.copyWith(curvature: v)),
-            ),
-          if (_kind == 'Wave') ...[
-            _slider(
-              'Crests',
-              _wave.waves.toDouble(),
-              0,
-              8,
-              (v) => setState(() => _wave = _wave.copyWith(waves: v.round())),
-              divisions: 8,
-            ),
-            _slider(
-              'Amplitude',
-              _wave.amplitude,
-              0,
-              0.3,
-              (v) => setState(() => _wave = _wave.copyWith(amplitude: v)),
-            ),
-            _slider(
-              'Travel',
-              _wave.spins,
-              -2,
-              2,
-              (v) => setState(() => _wave = _wave.copyWith(spins: v)),
-            ),
-          ],
-          if (_kind == 'Wash') ...[
-            _slider(
-              'Turbulence',
-              _wash.turbulence,
-              0,
-              0.3,
-              (v) => setState(() => _wash = _wash.copyWith(turbulence: v)),
-            ),
-            _slider(
-              'Softness',
-              _wash.softness,
-              0,
-              30,
-              (v) => setState(() => _wash = _wash.copyWith(softness: v)),
-            ),
-          ],
-          if (_kind == 'Foam') ...[
-            _slider(
-              'Crests',
-              _foam.crests.toDouble(),
-              0,
-              12,
-              (v) => setState(() => _foam = _foam.copyWith(crests: v.round())),
-              divisions: 12,
-            ),
-            _slider(
-              'Billow',
-              _foam.billow,
-              0,
-              0.3,
-              (v) => setState(() => _foam = _foam.copyWith(billow: v)),
-            ),
-            _slider(
-              'Travel',
-              _foam.spins,
-              -2,
-              2,
-              (v) => setState(() => _foam = _foam.copyWith(spins: v)),
-            ),
-          ],
-          const SizedBox(height: 20),
-          // The ripple starts exactly where you tap. The others ignore the tap.
-          GestureDetector(
-            onTapUp: (details) => context.pushAnimated<void>(
-              const SecondPage(),
-              transition: _current,
-              tapPosition: details.globalPosition,
-            ),
-            child: Container(
-              height: 160,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _colors.last,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Text(
-                'Tap anywhere here',
-                style: TextStyle(color: Colors.white, fontSize: 20),
-              ),
-            ),
-          ),
         ],
+      ),
+      const SizedBox(height: 8),
+      if (_hasDirection)
+        _dropdownRow('Direction', _direction, _directions.keys, (name) {
+          _direction = name!;
+          _setDirection(_directions[name]!);
+        }),
+      _dropdownRow('Easing', _curve, _curves.keys, (name) {
+        _curve = name!;
+        _setShared(curve: _curves[name]);
+      }),
+    ];
+  }
+
+  List<Widget> _timingControls() {
+    return [
+      _slider(
+        'Duration (ms)',
+        _current.duration.inMilliseconds.toDouble(),
+        300,
+        3000,
+        (v) => _setShared(duration: Duration(milliseconds: v.round())),
+      ),
+      _slider(
+        'Block delay',
+        _stagger,
+        0,
+        0.25,
+        (v) => _setShared(stagger: v),
+      ),
+    ];
+  }
+
+  List<Widget> _shapeControls() {
+    switch (_kind) {
+      case 'Ripple':
+        return [
+          _slider(
+            'Wave height',
+            _ripple.waveHeight,
+            0,
+            60,
+            (v) => setState(() => _ripple = _ripple.copyWith(waveHeight: v)),
+          ),
+          _slider(
+            'Wave count',
+            _ripple.waveCount.toDouble(),
+            2,
+            16,
+            (v) => setState(
+              () => _ripple = _ripple.copyWith(waveCount: v.round()),
+            ),
+          ),
+          _slider(
+            'Wave spins',
+            _ripple.waveSpins,
+            -3,
+            3,
+            (v) => setState(() => _ripple = _ripple.copyWith(waveSpins: v)),
+          ),
+        ];
+      case 'Wipe':
+        return [
+          _slider(
+            'Curvature',
+            _wipe.curvature,
+            -0.5,
+            0.5,
+            (v) => setState(() => _wipe = _wipe.copyWith(curvature: v)),
+          ),
+        ];
+      case 'Wave':
+        return [
+          _slider(
+            'Crests',
+            _wave.waves.toDouble(),
+            0,
+            8,
+            (v) => setState(() => _wave = _wave.copyWith(waves: v.round())),
+            divisions: 8,
+          ),
+          _slider(
+            'Amplitude',
+            _wave.amplitude,
+            0,
+            0.3,
+            (v) => setState(() => _wave = _wave.copyWith(amplitude: v)),
+          ),
+          _slider(
+            'Travel',
+            _wave.spins,
+            -2,
+            2,
+            (v) => setState(() => _wave = _wave.copyWith(spins: v)),
+          ),
+          // Splash settings. With no spikes the front is a rolling wave.
+          _slider(
+            'Spikes (0 = waves)',
+            _wave.spikes.toDouble(),
+            0,
+            12,
+            (v) => setState(() => _wave = _wave.copyWith(spikes: v.round())),
+            divisions: 12,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Droplets'),
+            value: _wave.droplets,
+            onChanged: (v) =>
+                setState(() => _wave = _wave.copyWith(droplets: v)),
+          ),
+        ];
+      default:
+        return const [];
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Layout
+  // ----------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = _kinds.firstWhere((k) => k.name == _kind);
+
+    final main = [
+      _sectionCard('Transition', [_picker()]),
+      const SizedBox(height: 16),
+      _preview(),
+      const SizedBox(height: 8),
+      Center(
+        child: Text(
+          kind.blurb,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+    ];
+
+    final controls = [
+      _sectionCard('Style', _styleControls()),
+      const SizedBox(height: 16),
+      _sectionCard('Timing', _timingControls()),
+      const SizedBox(height: 16),
+      _sectionCard('Shape', _shapeControls()),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Page transitions'),
+        centerTitle: false,
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          const padding = EdgeInsets.all(20);
+          if (constraints.maxWidth >= 900) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: ListView(padding: padding, children: main),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView(padding: padding, children: controls),
+                ),
+              ],
+            );
+          }
+          return ListView(
+            padding: padding,
+            children: [...main, const SizedBox(height: 16), ...controls],
+          );
+        },
       ),
     );
   }
@@ -390,9 +551,24 @@ class SecondPage extends StatelessWidget {
         foregroundColor: Colors.white,
       ),
       body: Center(
-        child: FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Back'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'You made it',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 32,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back),
+              label: const Text('Back'),
+            ),
+          ],
         ),
       ),
     );
