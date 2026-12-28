@@ -262,7 +262,8 @@ class Scene {
       );
     }
     vertices.dispose();
-    shader.dispose();
+    // The shader is left to the garbage collector: on the web, disposing it
+    // also disposes the image it was made from.
   }
 
   /// Draws the triangle [source] of [image] onto [target].
@@ -304,6 +305,7 @@ class Scene {
       );
     }
     vertices.dispose();
-    shader.dispose();
+    // The shader is left to the garbage collector: on the web, disposing it
+    // also disposes the image it was made from.
   }
 }

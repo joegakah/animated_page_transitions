@@ -127,6 +127,10 @@ class _CapturePainter extends SnapshotPainter {
 
   final OutgoingPage outgoing;
 
+  // The snapshot last copied. Compared by identity, because `isCloneOf` fails
+  // on the web renderer.
+  ui.Image? _copied;
+
   @override
   void paint(
     PaintingContext context,
@@ -146,9 +150,9 @@ class _CapturePainter extends SnapshotPainter {
     Size sourceSize,
     double pixelRatio,
   ) {
-    final old = outgoing.image;
-    if (old != null && old.isCloneOf(image)) return;
-    old?.dispose();
+    if (identical(_copied, image) && outgoing.image != null) return;
+    _copied = image;
+    outgoing.image?.dispose();
     outgoing.image = image.clone();
   }
 
