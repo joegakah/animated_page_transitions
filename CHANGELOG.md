@@ -7,6 +7,7 @@
 - Add `DissolveTransition`: small squares appear in random order.
 - Add `CheckerboardTransition`: squares wipe in, every other one a beat later.
 - Add `BlindsTransition`: parallel slats open up.
+- Add `CombTransition`: interlocking strips slide in from opposite sides.
 
 ## 0.1.0
 
