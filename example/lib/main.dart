@@ -50,24 +50,52 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool _isWipe = false;
+  // One of 'Ripple', 'Wipe', 'Wave', 'Wash' or 'Foam'.
+  String _kind = 'Ripple';
   RippleTransition _ripple = const RippleTransition();
   ColorWipeTransition _wipe = const ColorWipeTransition();
+  LiquidWaveTransition _wave = const LiquidWaveTransition();
+  LiquidWashTransition _wash = const LiquidWashTransition();
+  FoamWaveTransition _foam = const FoamWaveTransition();
   String _palette = 'Ocean';
   String _curve = 'Smooth';
   String _direction = 'Left to right';
 
-  AnimatedTransition get _current => _isWipe ? _wipe : _ripple;
+  AnimatedTransition get _current => switch (_kind) {
+        'Wipe' => _wipe,
+        'Wave' => _wave,
+        'Wash' => _wash,
+        'Foam' => _foam,
+        _ => _ripple,
+      };
 
-  List<Color> get _colors => _isWipe ? _wipe.colors : _ripple.colors;
+  List<Color> get _colors => switch (_kind) {
+        'Wipe' => _wipe.colors,
+        'Wave' => _wave.colors,
+        'Wash' => _wash.colors,
+        'Foam' => _foam.colors,
+        _ => _ripple.colors,
+      };
+
+  double get _stagger => switch (_kind) {
+        'Wipe' => _wipe.stagger,
+        'Wave' => _wave.stagger,
+        'Wash' => _wash.stagger,
+        'Foam' => _foam.stagger,
+        _ => _ripple.stagger,
+      };
+
+  bool get _hasDirection =>
+      _kind == 'Wipe' || _kind == 'Wave' || _kind == 'Wash';
 
   Widget _slider(
     String label,
     double value,
     double min,
     double max,
-    ValueChanged<double> onChanged,
-  ) {
+    ValueChanged<double> onChanged, {
+    int? divisions,
+  }) {
     return Row(
       children: [
         SizedBox(width: 110, child: Text(label)),
@@ -76,6 +104,7 @@ class _HomePageState extends State<HomePage> {
             value: value,
             min: min,
             max: max,
+            divisions: divisions,
             onChanged: onChanged,
           ),
         ),
@@ -90,28 +119,55 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Duration, easing and ring delay are shared by both transitions.
-  void _updateShared({
+  // Duration, easing, block delay and colors are shared by every transition.
+  void _setShared({
     Duration? duration,
     Curve? curve,
     double? stagger,
+    List<Color>? colors,
   }) {
     setState(() {
       _ripple = _ripple.copyWith(
         duration: duration,
         curve: curve,
         stagger: stagger,
+        colors: colors,
       );
       _wipe = _wipe.copyWith(
         duration: duration,
         curve: curve,
         stagger: stagger,
+        colors: colors,
+      );
+      _wave = _wave.copyWith(
+        duration: duration,
+        curve: curve,
+        stagger: stagger,
+        colors: colors,
+      );
+      _wash = _wash.copyWith(
+        duration: duration,
+        curve: curve,
+        stagger: stagger,
+        colors: colors,
+      );
+      _foam = _foam.copyWith(
+        duration: duration,
+        curve: curve,
+        stagger: stagger,
+        colors: colors,
       );
     });
   }
 
-  void _updateRipple(RippleTransition Function(RippleTransition) change) =>
-      setState(() => _ripple = change(_ripple));
+  // Direction applies to the wipe and both liquid transitions.
+  void _setDirection(WipeDirection direction) {
+    setState(() {
+      _wipe = _wipe.copyWith(direction: direction);
+      _wave = _wave.copyWith(direction: direction);
+      _wash = _wash.copyWith(direction: direction);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,14 +176,17 @@ class _HomePageState extends State<HomePage> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          SegmentedButton<bool>(
+          SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: false, label: Text('Ripple')),
-              ButtonSegment(value: true, label: Text('Color wipe')),
+              ButtonSegment(value: 'Ripple', label: Text('Ripple')),
+              ButtonSegment(value: 'Wipe', label: Text('Wipe')),
+              ButtonSegment(value: 'Wave', label: Text('Wave')),
+              ButtonSegment(value: 'Wash', label: Text('Wash')),
+              ButtonSegment(value: 'Foam', label: Text('Foam')),
             ],
-            selected: {_isWipe},
+            selected: {_kind},
             onSelectionChanged: (selection) =>
-                setState(() => _isWipe = selection.first),
+                setState(() => _kind = selection.first),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -141,17 +200,14 @@ class _HomePageState extends State<HomePage> {
                   showCheckmark: false,
                   selected: _palette == entry.key,
                   onSelected: (_) {
-                    setState(() {
-                      _palette = entry.key;
-                      _ripple = _ripple.copyWith(colors: entry.value);
-                      _wipe = _wipe.copyWith(colors: entry.value);
-                    });
+                    _palette = entry.key;
+                    _setShared(colors: entry.value);
                   },
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          if (_isWipe) ...[
+          if (_hasDirection)
             Row(
               children: [
                 const SizedBox(width: 110, child: Text('Direction')),
@@ -162,15 +218,12 @@ class _HomePageState extends State<HomePage> {
                       DropdownMenuItem(value: name, child: Text(name)),
                   ],
                   onChanged: (name) {
-                    setState(() {
-                      _direction = name!;
-                      _wipe = _wipe.copyWith(direction: _directions[name]);
-                    });
+                    _direction = name!;
+                    _setDirection(_directions[name]!);
                   },
                 ),
               ],
             ),
-          ],
           Row(
             children: [
               const SizedBox(width: 110, child: Text('Easing')),
@@ -182,7 +235,7 @@ class _HomePageState extends State<HomePage> {
                 ],
                 onChanged: (name) {
                   _curve = name!;
-                  _updateShared(curve: _curves[name]);
+                  _setShared(curve: _curves[name]);
                 },
               ),
             ],
@@ -192,18 +245,41 @@ class _HomePageState extends State<HomePage> {
             _current.duration.inMilliseconds.toDouble(),
             300,
             3000,
-            (v) => _updateShared(
-              duration: Duration(milliseconds: v.round()),
-            ),
+            (v) => _setShared(duration: Duration(milliseconds: v.round())),
           ),
           _slider(
             'Block delay',
-            _ripple.stagger,
+            _stagger,
             0,
             0.25,
-            (v) => _updateShared(stagger: v),
+            (v) => _setShared(stagger: v),
           ),
-          if (_isWipe)
+          if (_kind == 'Ripple') ...[
+            _slider(
+              'Wave height',
+              _ripple.waveHeight,
+              0,
+              60,
+              (v) => setState(() => _ripple = _ripple.copyWith(waveHeight: v)),
+            ),
+            _slider(
+              'Wave count',
+              _ripple.waveCount.toDouble(),
+              2,
+              16,
+              (v) => setState(
+                () => _ripple = _ripple.copyWith(waveCount: v.round()),
+              ),
+            ),
+            _slider(
+              'Wave spins',
+              _ripple.waveSpins,
+              -3,
+              3,
+              (v) => setState(() => _ripple = _ripple.copyWith(waveSpins: v)),
+            ),
+          ],
+          if (_kind == 'Wipe')
             _slider(
               'Curvature',
               _wipe.curvature,
@@ -211,16 +287,72 @@ class _HomePageState extends State<HomePage> {
               0.5,
               (v) => setState(() => _wipe = _wipe.copyWith(curvature: v)),
             ),
-          if (!_isWipe) ...[
-            _slider('Wave height', _ripple.waveHeight, 0, 60,
-                (v) => _updateRipple((r) => r.copyWith(waveHeight: v))),
-            _slider('Wave count', _ripple.waveCount.toDouble(), 2, 16,
-                (v) => _updateRipple((r) => r.copyWith(waveCount: v.round()))),
-            _slider('Wave spins', _ripple.waveSpins, -3, 3,
-                (v) => _updateRipple((r) => r.copyWith(waveSpins: v))),
+          if (_kind == 'Wave') ...[
+            _slider(
+              'Crests',
+              _wave.waves.toDouble(),
+              0,
+              8,
+              (v) => setState(() => _wave = _wave.copyWith(waves: v.round())),
+              divisions: 8,
+            ),
+            _slider(
+              'Amplitude',
+              _wave.amplitude,
+              0,
+              0.3,
+              (v) => setState(() => _wave = _wave.copyWith(amplitude: v)),
+            ),
+            _slider(
+              'Travel',
+              _wave.spins,
+              -2,
+              2,
+              (v) => setState(() => _wave = _wave.copyWith(spins: v)),
+            ),
+          ],
+          if (_kind == 'Wash') ...[
+            _slider(
+              'Turbulence',
+              _wash.turbulence,
+              0,
+              0.3,
+              (v) => setState(() => _wash = _wash.copyWith(turbulence: v)),
+            ),
+            _slider(
+              'Softness',
+              _wash.softness,
+              0,
+              30,
+              (v) => setState(() => _wash = _wash.copyWith(softness: v)),
+            ),
+          ],
+          if (_kind == 'Foam') ...[
+            _slider(
+              'Crests',
+              _foam.crests.toDouble(),
+              0,
+              12,
+              (v) => setState(() => _foam = _foam.copyWith(crests: v.round())),
+              divisions: 12,
+            ),
+            _slider(
+              'Billow',
+              _foam.billow,
+              0,
+              0.3,
+              (v) => setState(() => _foam = _foam.copyWith(billow: v)),
+            ),
+            _slider(
+              'Travel',
+              _foam.spins,
+              -2,
+              2,
+              (v) => setState(() => _foam = _foam.copyWith(spins: v)),
+            ),
           ],
           const SizedBox(height: 20),
-          // The ripple starts exactly where you tap. A wipe ignores the tap.
+          // The ripple starts exactly where you tap. The others ignore the tap.
           GestureDetector(
             onTapUp: (details) => context.pushAnimated<void>(
               const SecondPage(),
