@@ -15,5 +15,9 @@ void main() {
         tester,
         const HoneycombTransition(
             cellRadius: 300, backdrop: Colors.transparent));
+    await pushAndPop(
+      tester,
+      const HoneycombTransition(colors: [Color(0xFF4CC9F0), Color(0xFF7209B7)]),
+    );
   });
 }

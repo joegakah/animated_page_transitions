@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../animated_transition.dart';
 import 'color_wipe_transition.dart';
-import 'pattern_reveal.dart';
+import 'liquid_layers.dart';
 
 /// The new page opens up in parallel slats, like window blinds.
 class BlindsTransition extends AnimatedTransition {
@@ -10,6 +10,8 @@ class BlindsTransition extends AnimatedTransition {
   const BlindsTransition({
     this.slats = 8,
     this.direction = WipeDirection.leftToRight,
+    this.colors = const [],
+    this.stagger = 0.12,
     this.duration = const Duration(milliseconds: 900),
   }) : assert(slats > 0);
 
@@ -19,6 +21,12 @@ class BlindsTransition extends AnimatedTransition {
   /// The way each slat opens. Left or right gives upright slats.
   final WipeDirection direction;
 
+  /// Colors that run through the pattern ahead of the page. May be empty.
+  final List<Color> colors;
+
+  /// Delay between color layers, as a fraction of [duration].
+  final double stagger;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -27,11 +35,15 @@ class BlindsTransition extends AnimatedTransition {
   BlindsTransition copyWith({
     int? slats,
     WipeDirection? direction,
+    List<Color>? colors,
+    double? stagger,
     Duration? duration,
   }) {
     return BlindsTransition(
       slats: slats ?? this.slats,
       direction: direction ?? this.direction,
+      colors: colors ?? this.colors,
+      stagger: stagger ?? this.stagger,
       duration: duration ?? this.duration,
     );
   }
@@ -43,9 +55,12 @@ class BlindsTransition extends AnimatedTransition {
     Offset? origin,
     Widget child,
   ) {
-    return PatternReveal(
+    return LiquidLayers(
       animation: animation,
-      pathOf: pathAt,
+      colors: colors,
+      curve: Curves.linear,
+      stagger: stagger,
+      shapeOf: (size, progress, index) => pathAt(size, progress),
       child: child,
     );
   }

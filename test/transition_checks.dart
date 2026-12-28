@@ -34,6 +34,7 @@ void expectAssembled(PiecesBuilder piecesAt) {
       expect(piece.scaleX, closeTo(1, 0.001));
       expect(piece.scaleY, closeTo(1, 0.001));
       expect(piece.flash, closeTo(0, 0.001));
+      expect(piece.tint, closeTo(0, 0.001));
     }
     for (final point in samples(size)) {
       expect(

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:animated_page_transition/animated_page_transition.dart';
 
@@ -16,5 +17,10 @@ void main() {
         tester,
         const CheckerboardTransition(
             columns: 1, direction: WipeDirection.bottomToTop));
+    await pushAndPop(
+      tester,
+      const CheckerboardTransition(
+          colors: [Color(0xFF4CC9F0), Color(0xFF7209B7)]),
+    );
   });
 }

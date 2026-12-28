@@ -11,6 +11,7 @@ class CombTransition extends AnimatedTransition {
   const CombTransition({
     this.teeth = 10,
     this.direction = WipeDirection.leftToRight,
+    this.colors = const [],
     this.duration = const Duration(milliseconds: 900),
   }) : assert(teeth > 0);
 
@@ -20,6 +21,9 @@ class CombTransition extends AnimatedTransition {
   /// The way the first strip travels. The next one travels the other way.
   final WipeDirection direction;
 
+  /// Colors washed over the pieces in flight, clearing as they land. May be empty.
+  final List<Color> colors;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -28,11 +32,13 @@ class CombTransition extends AnimatedTransition {
   CombTransition copyWith({
     int? teeth,
     WipeDirection? direction,
+    List<Color>? colors,
     Duration? duration,
   }) {
     return CombTransition(
       teeth: teeth ?? this.teeth,
       direction: direction ?? this.direction,
+      colors: colors ?? this.colors,
       duration: duration ?? this.duration,
     );
   }
@@ -46,6 +52,7 @@ class CombTransition extends AnimatedTransition {
   ) {
     return PieceReveal(
       animation: animation,
+      colors: colors,
       pieces: piecesAt,
       child: child,
     );
@@ -70,6 +77,8 @@ class CombTransition extends AnimatedTransition {
               : Rect.fromLTWH(i * step, 0, step, size.height),
           offset: (level ? Offset(size.width, 0) : Offset(0, size.height)) *
               (away * sign * (i.isEven ? 1 : -1)),
+          tint: away,
+          hue: i,
         ),
     ];
   }

@@ -13,6 +13,7 @@ class ShredTransition extends AnimatedTransition {
   const ShredTransition({
     this.strips = 28,
     this.backdrop = const Color(0xFF111111),
+    this.colors = const [],
     this.duration = const Duration(milliseconds: 1400),
   }) : assert(strips > 0);
 
@@ -22,6 +23,9 @@ class ShredTransition extends AnimatedTransition {
   /// Color behind the flying pieces. Transparent keeps the old page.
   final Color backdrop;
 
+  /// Colors washed over the pieces in flight, clearing as they land. May be empty.
+  final List<Color> colors;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -30,11 +34,13 @@ class ShredTransition extends AnimatedTransition {
   ShredTransition copyWith({
     int? strips,
     Color? backdrop,
+    List<Color>? colors,
     Duration? duration,
   }) {
     return ShredTransition(
       strips: strips ?? this.strips,
       backdrop: backdrop ?? this.backdrop,
+      colors: colors ?? this.colors,
       duration: duration ?? this.duration,
     );
   }
@@ -48,6 +54,7 @@ class ShredTransition extends AnimatedTransition {
   ) {
     return PieceReveal(
       animation: animation,
+      colors: colors,
       pieces: piecesAt,
       backdrop: backdrop,
       child: child,
@@ -76,6 +83,8 @@ class ShredTransition extends AnimatedTransition {
           angle: tilt * 0.3 * away,
           // Narrow while loose, so the gaps between shreds show.
           scaleX: 0.45 + 0.55 * p * p,
+          tint: away,
+          hue: i,
         ),
       );
     }

@@ -14,6 +14,7 @@ class HoneycombTransition extends AnimatedTransition {
   const HoneycombTransition({
     this.cellRadius = 52,
     this.backdrop = const Color(0xFF111111),
+    this.colors = const [],
     this.duration = const Duration(milliseconds: 1400),
   }) : assert(cellRadius > 0);
 
@@ -23,6 +24,9 @@ class HoneycombTransition extends AnimatedTransition {
   /// Color behind the flying pieces. Transparent keeps the old page.
   final Color backdrop;
 
+  /// Colors washed over the pieces in flight, clearing as they land. May be empty.
+  final List<Color> colors;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -31,11 +35,13 @@ class HoneycombTransition extends AnimatedTransition {
   HoneycombTransition copyWith({
     double? cellRadius,
     Color? backdrop,
+    List<Color>? colors,
     Duration? duration,
   }) {
     return HoneycombTransition(
       cellRadius: cellRadius ?? this.cellRadius,
       backdrop: backdrop ?? this.backdrop,
+      colors: colors ?? this.colors,
       duration: duration ?? this.duration,
     );
   }
@@ -49,6 +55,7 @@ class HoneycombTransition extends AnimatedTransition {
   ) {
     return PieceReveal(
       animation: animation,
+      colors: colors,
       pieces: (size, t) => piecesAt(size, t, origin),
       backdrop: backdrop,
       child: child,
@@ -65,7 +72,7 @@ class HoneycombTransition extends AnimatedTransition {
       farthest = math.max(farthest, (center - from).distance);
     }
     final pieces = <Piece>[];
-    for (final center in centers) {
+    for (final (i, center) in centers.indexed) {
       final delay = 0.55 * (center - from).distance / farthest;
       final p = Curves.easeOutCubic.transform(staged(t, delay, 0.55));
       if (p <= 0) continue;
@@ -77,6 +84,8 @@ class HoneycombTransition extends AnimatedTransition {
           angle: (1 - p) * -math.pi / 3,
           scaleX: p,
           scaleY: p,
+          tint: 1 - p,
+          hue: i,
         ),
       );
     }

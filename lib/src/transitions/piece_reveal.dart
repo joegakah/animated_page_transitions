@@ -14,6 +14,8 @@ class Piece {
     this.scaleX = 1,
     this.scaleY = 1,
     this.flash = 0,
+    this.tint = 0,
+    this.hue = 0,
   });
 
   /// Where the piece sits on the finished page.
@@ -34,8 +36,14 @@ class Piece {
   /// Vertical scale about the center.
   final double scaleY;
 
-  /// Strength of a white glint over the piece, 0 to 1.
+  /// Strength of a glint over the piece, 0 to 1. White unless colors are set.
   final double flash;
+
+  /// Strength of the piece's color wash, 0 to 1. Only used with colors.
+  final double tint;
+
+  /// Which of the colors washes the piece, counted round the list.
+  final int hue;
 }
 
 /// The pieces to draw at time [t]. Empty at 0.
@@ -54,6 +62,7 @@ class PieceReveal extends StatefulWidget {
     required this.pieces,
     required this.child,
     this.backdrop = Colors.transparent,
+    this.colors = const [],
   });
 
   /// The transition animation, from 0 to 1.
@@ -64,6 +73,9 @@ class PieceReveal extends StatefulWidget {
 
   /// Color behind the pieces, fading in as the transition starts.
   final Color backdrop;
+
+  /// Colors washed over the pieces while they are in flight. May be empty.
+  final List<Color> colors;
 
   /// The page being revealed.
   final Widget child;
@@ -76,8 +88,12 @@ class _PieceRevealState extends State<PieceReveal> {
   final _controller = SnapshotController();
   late _PiecePainter _painter = _makePainter();
 
-  _PiecePainter _makePainter() =>
-      _PiecePainter(widget.animation, widget.pieces, widget.backdrop);
+  _PiecePainter _makePainter() => _PiecePainter(
+        widget.animation,
+        widget.pieces,
+        widget.backdrop,
+        widget.colors,
+      );
 
   @override
   void initState() {
@@ -126,13 +142,14 @@ class _PieceRevealState extends State<PieceReveal> {
 }
 
 class _PiecePainter extends SnapshotPainter {
-  _PiecePainter(this.animation, this.pieces, this.backdrop) {
+  _PiecePainter(this.animation, this.pieces, this.backdrop, this.colors) {
     animation.addListener(notifyListeners);
   }
 
   final Animation<double> animation;
   final PiecesBuilder pieces;
   final Color backdrop;
+  final List<Color> colors;
 
   @override
   void dispose() {
@@ -203,10 +220,19 @@ class _PiecePainter extends SnapshotPainter {
         visible,
         paint,
       );
+      final color = colors.isEmpty ? null : colors[piece.hue % colors.length];
+      final tint = piece.tint.clamp(0.0, 1.0);
+      if (color != null && tint > 0) {
+        canvas.drawRect(
+          visible,
+          Paint()..color = color.withValues(alpha: color.a * tint),
+        );
+      }
       if (piece.flash > 0) {
         canvas.drawRect(
           visible,
-          Paint()..color = Colors.white.withValues(alpha: piece.flash),
+          Paint()
+            ..color = (color ?? Colors.white).withValues(alpha: piece.flash),
         );
       }
       canvas.restore();

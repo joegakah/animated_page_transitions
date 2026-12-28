@@ -12,6 +12,7 @@
 - Add `GlitterTransition`: small hexagons flip over in a glinting sweep.
 - Add `VortexTransition`: a cloud of tiles spirals into place.
 - Add `ShredTransition`: thin shreds arrive from above and below.
+- The slideshow effects take a list of `colors`.
 
 ## 0.1.0
 

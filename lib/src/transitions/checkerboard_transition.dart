@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../animated_transition.dart';
 import 'color_wipe_transition.dart';
-import 'pattern_reveal.dart';
+import 'liquid_layers.dart';
 import 'staged.dart';
 
 /// Squares wipe the new page in, sweeping across the screen. Every other square
@@ -12,6 +12,8 @@ class CheckerboardTransition extends AnimatedTransition {
   const CheckerboardTransition({
     this.columns = 8,
     this.direction = WipeDirection.leftToRight,
+    this.colors = const [],
+    this.stagger = 0.12,
     this.duration = const Duration(milliseconds: 1100),
   }) : assert(columns > 0);
 
@@ -21,6 +23,12 @@ class CheckerboardTransition extends AnimatedTransition {
   /// The way the sweep and each square wipe travel.
   final WipeDirection direction;
 
+  /// Colors that run through the pattern ahead of the page. May be empty.
+  final List<Color> colors;
+
+  /// Delay between color layers, as a fraction of [duration].
+  final double stagger;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -29,11 +37,15 @@ class CheckerboardTransition extends AnimatedTransition {
   CheckerboardTransition copyWith({
     int? columns,
     WipeDirection? direction,
+    List<Color>? colors,
+    double? stagger,
     Duration? duration,
   }) {
     return CheckerboardTransition(
       columns: columns ?? this.columns,
       direction: direction ?? this.direction,
+      colors: colors ?? this.colors,
+      stagger: stagger ?? this.stagger,
       duration: duration ?? this.duration,
     );
   }
@@ -45,9 +57,12 @@ class CheckerboardTransition extends AnimatedTransition {
     Offset? origin,
     Widget child,
   ) {
-    return PatternReveal(
+    return LiquidLayers(
       animation: animation,
-      pathOf: pathAt,
+      colors: colors,
+      curve: Curves.linear,
+      stagger: stagger,
+      shapeOf: (size, progress, index) => pathAt(size, progress),
       child: child,
     );
   }

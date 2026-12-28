@@ -15,6 +15,7 @@ class GlitterTransition extends AnimatedTransition {
   const GlitterTransition({
     this.cellRadius = 26,
     this.direction = WipeDirection.leftToRight,
+    this.colors = const [],
     this.duration = const Duration(milliseconds: 1600),
   }) : assert(cellRadius > 0);
 
@@ -24,6 +25,9 @@ class GlitterTransition extends AnimatedTransition {
   /// The way the sweep travels.
   final WipeDirection direction;
 
+  /// Colors washed over the pieces in flight, clearing as they land. May be empty.
+  final List<Color> colors;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -32,11 +36,13 @@ class GlitterTransition extends AnimatedTransition {
   GlitterTransition copyWith({
     double? cellRadius,
     WipeDirection? direction,
+    List<Color>? colors,
     Duration? duration,
   }) {
     return GlitterTransition(
       cellRadius: cellRadius ?? this.cellRadius,
       direction: direction ?? this.direction,
+      colors: colors ?? this.colors,
       duration: duration ?? this.duration,
     );
   }
@@ -50,6 +56,7 @@ class GlitterTransition extends AnimatedTransition {
   ) {
     return PieceReveal(
       animation: animation,
+      colors: colors,
       pieces: piecesAt,
       child: child,
     );
@@ -60,7 +67,7 @@ class GlitterTransition extends AnimatedTransition {
     if (t <= 0) return const [];
     final random = math.Random(9);
     final pieces = <Piece>[];
-    for (final center in hexCenters(size, cellRadius)) {
+    for (final (i, center) in hexCenters(size, cellRadius).indexed) {
       final along = switch (direction) {
         WipeDirection.leftToRight => center.dx / size.width,
         WipeDirection.rightToLeft => 1 - center.dx / size.width,
@@ -77,6 +84,8 @@ class GlitterTransition extends AnimatedTransition {
           // Turns about its upright axis, from edge-on to face-on.
           scaleX: math.sin(p * math.pi / 2),
           flash: 0.8 * math.sin(p * math.pi),
+          tint: 1 - p,
+          hue: i * 7,
         ),
       );
     }

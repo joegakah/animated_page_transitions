@@ -152,10 +152,16 @@ context.pushAnimated(
 
 ## Slideshow effects
 
-Transitions modelled on presentation slide effects. Each takes a `duration`, and has a `copyWith`.
+Transitions modelled on presentation slide effects. Each takes a `duration` and a list of `colors`, and has a `copyWith`. `colors` is empty by default.
+
+- `DissolveTransition`, `CheckerboardTransition` and `BlindsTransition` run a layer of each color through the pattern ahead of the page, spaced by `stagger` (0.12).
+- The others wash their moving pieces in the colors, clearing as the pieces land. `GlitterTransition` also glints in them instead of white.
 
 ```dart
-context.pushAnimated(const NextPage(), transition: const DissolveTransition());
+context.pushAnimated(
+  const NextPage(),
+  transition: const DissolveTransition(colors: [Colors.teal, Colors.indigo]),
+);
 ```
 
 `CombTransition`, `HoneycombTransition`, `GlitterTransition`, `VortexTransition` and `ShredTransition` move pieces of the new page: they draw a snapshot of it while animating, so content that changes on that page is frozen until the transition ends. Pop plays each effect backwards, which is where the old page appears to break apart.

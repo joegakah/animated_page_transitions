@@ -14,6 +14,7 @@ class VortexTransition extends AnimatedTransition {
     this.tileSize = 34,
     this.direction = WipeDirection.leftToRight,
     this.backdrop = const Color(0xFF111111),
+    this.colors = const [],
     this.duration = const Duration(milliseconds: 1800),
   }) : assert(tileSize > 0);
 
@@ -26,6 +27,9 @@ class VortexTransition extends AnimatedTransition {
   /// Color behind the flying pieces. Transparent keeps the old page.
   final Color backdrop;
 
+  /// Colors washed over the pieces in flight, clearing as they land. May be empty.
+  final List<Color> colors;
+
   /// Speed of push and pop.
   @override
   final Duration duration;
@@ -35,12 +39,14 @@ class VortexTransition extends AnimatedTransition {
     double? tileSize,
     WipeDirection? direction,
     Color? backdrop,
+    List<Color>? colors,
     Duration? duration,
   }) {
     return VortexTransition(
       tileSize: tileSize ?? this.tileSize,
       direction: direction ?? this.direction,
       backdrop: backdrop ?? this.backdrop,
+      colors: colors ?? this.colors,
       duration: duration ?? this.duration,
     );
   }
@@ -54,6 +60,7 @@ class VortexTransition extends AnimatedTransition {
   ) {
     return PieceReveal(
       animation: animation,
+      colors: colors,
       pieces: piecesAt,
       backdrop: backdrop,
       child: child,
@@ -66,6 +73,7 @@ class VortexTransition extends AnimatedTransition {
     final random = math.Random(3);
     final middle = size.center(Offset.zero);
     final pieces = <Piece>[];
+    var index = 0;
     for (var y = 0.0; y < size.height; y += tileSize) {
       for (var x = 0.0; x < size.width; x += tileSize) {
         final rect = Rect.fromLTWH(x, y, tileSize, tileSize);
@@ -76,6 +84,7 @@ class VortexTransition extends AnimatedTransition {
           WipeDirection.bottomToTop => y / size.height,
         };
         final delay = 0.35 * along.clamp(0.0, 1.0) + 0.15 * random.nextDouble();
+        final hue = index++;
         final turns = 0.6 + 0.8 * random.nextDouble();
         final reach = 0.3 + 0.7 * random.nextDouble();
         final p = Curves.easeInOutCubic.transform(staged(t, delay, 0.5));
@@ -95,6 +104,8 @@ class VortexTransition extends AnimatedTransition {
             angle: -2 * math.pi * away * turns,
             scaleX: scale,
             scaleY: scale,
+            tint: away,
+            hue: hue,
           ),
         );
       }

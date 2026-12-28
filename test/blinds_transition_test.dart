@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:animated_page_transition/animated_page_transition.dart';
 
@@ -14,5 +15,9 @@ void main() {
     await pushAndPop(tester, const BlindsTransition());
     await pushAndPop(tester,
         const BlindsTransition(slats: 1, direction: WipeDirection.topToBottom));
+    await pushAndPop(
+      tester,
+      const BlindsTransition(colors: [Color(0xFF4CC9F0), Color(0xFF7209B7)]),
+    );
   });
 }
