@@ -203,6 +203,14 @@ class _HomePageState extends State<HomePage> {
             0.25,
             (v) => _updateShared(stagger: v),
           ),
+          if (_isWipe)
+            _slider(
+              'Curvature',
+              _wipe.curvature,
+              -0.5,
+              0.5,
+              (v) => setState(() => _wipe = _wipe.copyWith(curvature: v)),
+            ),
           if (!_isWipe) ...[
             _slider('Wave height', _ripple.waveHeight, 0, 60,
                 (v) => _updateRipple((r) => r.copyWith(waveHeight: v))),

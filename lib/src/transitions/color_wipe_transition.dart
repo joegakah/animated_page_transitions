@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../animated_transition.dart';
@@ -28,6 +30,7 @@ class ColorWipeTransition extends AnimatedTransition {
       Color(0xFF3A0CA3),
     ],
     this.direction = WipeDirection.leftToRight,
+    this.curvature = 0,
     this.duration = const Duration(milliseconds: 1000),
     this.curve = Curves.easeInOutCubic,
     this.stagger = 0.12,
@@ -39,6 +42,12 @@ class ColorWipeTransition extends AnimatedTransition {
 
   /// Which way the wipe sweeps.
   final WipeDirection direction;
+
+  /// How much the leading edge bows, as a fraction of the screen size along
+  /// [direction]. 0 is a straight edge. Positive bulges the middle ahead of
+  /// the sides, negative pulls the middle back. Around ±0.5 is a strong arc.
+  /// The bow fades out at both ends of the motion.
+  final double curvature;
 
   @override
   final Duration duration;
@@ -55,6 +64,7 @@ class ColorWipeTransition extends AnimatedTransition {
   ColorWipeTransition copyWith({
     List<Color>? colors,
     WipeDirection? direction,
+    double? curvature,
     Duration? duration,
     Curve? curve,
     double? stagger,
@@ -62,6 +72,7 @@ class ColorWipeTransition extends AnimatedTransition {
     return ColorWipeTransition(
       colors: colors ?? this.colors,
       direction: direction ?? this.direction,
+      curvature: curvature ?? this.curvature,
       duration: duration ?? this.duration,
       curve: curve ?? this.curve,
       stagger: stagger ?? this.stagger,
@@ -122,17 +133,19 @@ class _ColorWipeView extends StatelessWidget {
               child: CustomPaint(
                 painter: _ColorWipePainter(
                   direction: config.direction,
+                  curvature: config.curvature,
                   colors: config.colors,
                   progress: [for (var i = 0; i < count; i++) layer(i)],
                 ),
               ),
             ),
-            ClipRect(
+            ClipPath(
               clipper: _ColorWipeClipper(
                 direction: config.direction,
+                curvature: config.curvature,
                 progress: layer(count),
               ),
-              clipBehavior: animation.isCompleted ? Clip.none : Clip.hardEdge,
+              clipBehavior: animation.isCompleted ? Clip.none : Clip.antiAlias,
               child: child,
             ),
           ],
@@ -144,32 +157,69 @@ class _ColorWipeView extends StatelessWidget {
 
 /// The part of [size] covered by a wipe that is [progress] along [direction].
 ///
-/// Returns the whole area at 1 and an empty rect at 0.
+/// The leading edge is a straight line when [curvature] is 0, and an arc
+/// bowed by [curvature] otherwise. Returns the whole area at 1 and an empty
+/// path at 0.
 @visibleForTesting
-Rect wipeCoverRect(Size size, WipeDirection direction, double progress) {
+Path wipeCoverPath(
+  Size size,
+  WipeDirection direction,
+  double progress,
+  double curvature,
+) {
   final p = progress.clamp(0.0, 1.0);
-  final w = size.width;
-  final h = size.height;
-  switch (direction) {
-    case WipeDirection.leftToRight:
-      return Rect.fromLTWH(0, 0, w * p, h);
-    case WipeDirection.rightToLeft:
-      return Rect.fromLTWH(w * (1 - p), 0, w * p, h);
-    case WipeDirection.topToBottom:
-      return Rect.fromLTWH(0, 0, w, h * p);
-    case WipeDirection.bottomToTop:
-      return Rect.fromLTWH(0, h * (1 - p), w, h * p);
+  if (p <= 0) return Path();
+
+  final horizontal = direction == WipeDirection.leftToRight ||
+      direction == WipeDirection.rightToLeft;
+  // [length] runs along the sweep, [breadth] runs across the leading edge.
+  final length = horizontal ? size.width : size.height;
+  final breadth = horizontal ? size.height : size.width;
+
+  final reach = length * p;
+  // The bow is zero at both ends, so a finished or unstarted wipe is clean.
+  final bulge = curvature * length * math.sin(math.pi * p);
+
+  // Maps a distance from the starting edge and a position across the edge
+  // to a point on screen.
+  Offset point(double front, double across) {
+    switch (direction) {
+      case WipeDirection.leftToRight:
+        return Offset(front, across);
+      case WipeDirection.rightToLeft:
+        return Offset(size.width - front, across);
+      case WipeDirection.topToBottom:
+        return Offset(across, front);
+      case WipeDirection.bottomToTop:
+        return Offset(across, size.height - front);
+    }
   }
+
+  const steps = 90;
+  final path = Path()..moveTo(point(0, 0).dx, point(0, 0).dy);
+  for (var i = 0; i <= steps; i++) {
+    final across = breadth * i / steps;
+    final front =
+        (reach + bulge * math.sin(math.pi * i / steps)).clamp(0.0, length);
+    final q = point(front, across);
+    path.lineTo(q.dx, q.dy);
+  }
+  // Walk back along the starting edge to close the shape.
+  final end = point(0, breadth);
+  path.lineTo(end.dx, end.dy);
+  return path..close();
 }
 
 class _ColorWipePainter extends CustomPainter {
   const _ColorWipePainter({
     required this.direction,
+    required this.curvature,
     required this.colors,
     required this.progress,
   });
 
   final WipeDirection direction;
+  final double curvature;
   final List<Color> colors;
   final List<double> progress;
 
@@ -178,8 +228,8 @@ class _ColorWipePainter extends CustomPainter {
     // Block 0 starts first, so it is the largest and forms the front of the
     // sweep. Later blocks are smaller and drawn over it, so they show behind.
     for (var i = 0; i < progress.length; i++) {
-      canvas.drawRect(
-        wipeCoverRect(size, direction, progress[i]),
+      canvas.drawPath(
+        wipeCoverPath(size, direction, progress[i], curvature),
         Paint()..color = colors[i],
       );
     }
@@ -189,17 +239,20 @@ class _ColorWipePainter extends CustomPainter {
   bool shouldRepaint(_ColorWipePainter oldDelegate) => true;
 }
 
-class _ColorWipeClipper extends CustomClipper<Rect> {
+class _ColorWipeClipper extends CustomClipper<Path> {
   const _ColorWipeClipper({
     required this.direction,
+    required this.curvature,
     required this.progress,
   });
 
   final WipeDirection direction;
+  final double curvature;
   final double progress;
 
   @override
-  Rect getClip(Size size) => wipeCoverRect(size, direction, progress);
+  Path getClip(Size size) =>
+      wipeCoverPath(size, direction, progress, curvature);
 
   @override
   bool shouldReclip(_ColorWipeClipper oldClipper) => true;

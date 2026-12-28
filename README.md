@@ -60,6 +60,7 @@ context.pushAnimated(
   const NextPage(),
   transition: const ColorWipeTransition(
     direction: WipeDirection.bottomToTop,
+    curvature: 0.3,
     colors: [Colors.pink, Colors.purple],
   ),
 );
@@ -69,6 +70,7 @@ context.pushAnimated(
 |---|---|---|
 | `colors` | 3 pinks and purples | Block colors, first block leading. May be empty |
 | `direction` | `WipeDirection.leftToRight` | Edge the wipe starts from: `leftToRight`, `rightToLeft`, `topToBottom` or `bottomToTop` |
+| `curvature` | 0 | Bow of the leading edge. 0 is straight, positive bulges the middle ahead, negative pulls it back. About ±0.5 is a strong arc |
 | `duration` | 1000 ms | Speed of push and pop |
 | `curve` | `easeInOutCubic` | Easing of each block and the page |
 | `stagger` | 0.12 | Delay between blocks |

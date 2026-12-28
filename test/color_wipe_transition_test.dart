@@ -21,40 +21,69 @@ Widget _app({ColorWipeTransition transition = const ColorWipeTransition()}) {
 void main() {
   const size = Size(100, 200);
 
-  group('wipeCoverRect', () {
-    test('sweeps from the left edge', () {
-      expect(wipeCoverRect(size, WipeDirection.leftToRight, 0.5),
+  group('wipeCoverPath', () {
+    Rect bounds(WipeDirection d, double p, [double curvature = 0]) =>
+        wipeCoverPath(size, d, p, curvature).getBounds();
+
+    test('sweeps straight from the left edge', () {
+      expect(bounds(WipeDirection.leftToRight, 0.5),
           const Rect.fromLTWH(0, 0, 50, 200));
     });
 
-    test('sweeps from the right edge', () {
-      expect(wipeCoverRect(size, WipeDirection.rightToLeft, 0.25),
+    test('sweeps straight from the right edge', () {
+      expect(bounds(WipeDirection.rightToLeft, 0.25),
           const Rect.fromLTWH(75, 0, 25, 200));
     });
 
-    test('sweeps from the top edge', () {
-      expect(wipeCoverRect(size, WipeDirection.topToBottom, 0.5),
+    test('sweeps straight from the top edge', () {
+      expect(bounds(WipeDirection.topToBottom, 0.5),
           const Rect.fromLTWH(0, 0, 100, 100));
     });
 
-    test('sweeps from the bottom edge', () {
-      expect(wipeCoverRect(size, WipeDirection.bottomToTop, 0.25),
+    test('sweeps straight from the bottom edge', () {
+      expect(bounds(WipeDirection.bottomToTop, 0.25),
           const Rect.fromLTWH(0, 150, 100, 50));
     });
 
     test('is empty at 0 and full at 1 for every direction', () {
       for (final direction in WipeDirection.values) {
-        expect(wipeCoverRect(size, direction, 0).isEmpty, isTrue);
-        expect(wipeCoverRect(size, direction, 1),
-            const Rect.fromLTWH(0, 0, 100, 200));
+        expect(
+            wipeCoverPath(size, direction, 0, 0).getBounds().isEmpty, isTrue);
+        expect(bounds(direction, 1), const Rect.fromLTWH(0, 0, 100, 200));
+        // A bow never leaks past the screen, even when it is strong.
+        expect(bounds(direction, 1, 0.5), const Rect.fromLTWH(0, 0, 100, 200));
       }
     });
 
     test('clamps progress outside 0 to 1', () {
-      expect(wipeCoverRect(size, WipeDirection.leftToRight, 2),
+      expect(bounds(WipeDirection.leftToRight, 2),
           const Rect.fromLTWH(0, 0, 100, 200));
       expect(
-          wipeCoverRect(size, WipeDirection.leftToRight, -1).isEmpty, isTrue);
+          wipeCoverPath(size, WipeDirection.leftToRight, -1, 0)
+              .getBounds()
+              .isEmpty,
+          isTrue);
+    });
+
+    test('positive curvature bulges the middle ahead of the sides', () {
+      // Halfway, the sides sit at x = 50 and the middle at x = 50 + 20.
+      final curved = wipeCoverPath(size, WipeDirection.leftToRight, 0.5, 0.2);
+      expect(curved.contains(const Offset(60, 100)), isTrue);
+      expect(curved.contains(const Offset(60, 10)), isFalse);
+    });
+
+    test('negative curvature pulls the middle back', () {
+      final curved = wipeCoverPath(size, WipeDirection.leftToRight, 0.5, -0.2);
+      expect(curved.contains(const Offset(20, 100)), isTrue);
+      expect(curved.contains(const Offset(40, 100)), isFalse);
+    });
+
+    test('curvature follows the direction of the sweep', () {
+      // Bottom to top the sweep is 200 tall, so the bow is 0.2 * 200 = 40.
+      // Halfway the front reaches y = 200 - (100 + 40) = 60 in the middle.
+      final curved = wipeCoverPath(size, WipeDirection.bottomToTop, 0.5, 0.2);
+      expect(curved.contains(const Offset(50, 70)), isTrue);
+      expect(curved.contains(const Offset(50, 50)), isFalse);
     });
   });
 
@@ -80,6 +109,11 @@ void main() {
       const ColorWipeTransition(colors: []),
       const ColorWipeTransition(stagger: 1, curve: Curves.easeOutBack),
       const ColorWipeTransition(stagger: 0),
+      ColorWipeTransition(curvature: 0.5),
+      ColorWipeTransition(
+        curvature: -0.5,
+        direction: WipeDirection.bottomToTop,
+      ),
     ];
     for (final config in configs) {
       await tester.pumpWidget(_app(transition: config));

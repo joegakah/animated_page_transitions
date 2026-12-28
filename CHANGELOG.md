@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Add `ColorWipeTransition` with a `WipeDirection` (left to right, right to left, top to bottom, bottom to top) to choose the sweep direction.
+- `ColorWipeTransition` has a `curvature` option to bow the leading edge.
 
 ## 0.1.0
 
