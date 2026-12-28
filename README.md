@@ -171,6 +171,8 @@ context.pushAnimated(
 
 ## Run the example
 
+The example is a small studio: pick a transition, play, loop or scrub it in the preview, and change its colors, motion and shape.
+
 ```bash
 cd example
 flutter create .
