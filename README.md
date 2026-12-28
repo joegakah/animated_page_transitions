@@ -196,6 +196,30 @@ To write your own, extend `SceneTransition` and draw the frame in `paint`. `Scen
 | `CoverTransition` | The new page slides in over the old one. |
 | `FlashTransition` | A burst of light, behind which the page changes. |
 
+### Exciting
+
+| Transition | Effect |
+|---|---|
+| `FallOverTransition` | The old page topples away, hinged at its foot. |
+| `DrapeTransition` | The new page drops in like a hanging sheet. |
+| `CurtainsTransition` | The old page is drawn apart like a pair of curtains. |
+| `WindTransition` | The old page is blown away, rippling as it goes. |
+| `PrestigeTransition` | The old page is whipped away like a magician's cloth. |
+| `FractureTransition` | The old page shatters and its shards fall away. |
+| `CrushTransition` | The old page is crumpled into a ball and tossed away. |
+| `PeelOffTransition` | The old page is peeled off from its bottom corner. |
+| `PageCurlTransition` | The old page curls over like the leaf of a book. |
+| `AeroplaneTransition` | The old page folds into a paper plane and flies off. |
+| `OrigamiTransition` | The old page folds into a bird and flaps away. |
+| `ClockTransition` | The new page is swept in like the hand of a clock. |
+| `SwitchTransition` | The pages swap places, one passing behind the other. |
+| `FlipTransition` | The page turns over, with the new one on its back. |
+| `GalleryTransition` | The pages pass by like pictures on a gallery wall. |
+| `CubeTransition` | The pages are two sides of a turning cube. |
+| `DoorsTransition` | The old page swings open like a pair of doors. |
+| `BoxTransition` | Seen from inside a box that turns to the next wall. |
+| `ZoomTransition` | The new page grows from the tap to fill the screen. |
+
 ## Run the example
 
 The example is a small studio: pick a transition, play, loop or scrub it in the preview, and change its colors, motion and shape.

@@ -15,6 +15,7 @@
 - The slideshow effects take a list of `colors`.
 - Add `SceneTransition`, for effects that move both pages, and `TransitionPreview`. The minimum Flutter version is now 3.27.
 - Add the subtle slideshow effects: `CrossFadeTransition`, `PushTransition`, `SplitTransition`, `RevealTransition`, `CutTransition`, `RandomBarsTransition`, `ShapeTransition`, `UncoverTransition`, `CoverTransition`, `FlashTransition`.
+- Add the exciting slideshow effects: `FallOverTransition`, `DrapeTransition`, `CurtainsTransition`, `WindTransition`, `PrestigeTransition`, `FractureTransition`, `CrushTransition`, `PeelOffTransition`, `PageCurlTransition`, `AeroplaneTransition`, `OrigamiTransition`, `ClockTransition`, `SwitchTransition`, `FlipTransition`, `GalleryTransition`, `CubeTransition`, `DoorsTransition`, `BoxTransition`, `ZoomTransition`.
 
 ## 0.1.0
 
