@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:animated_page_transition/animated_page_transition.dart';
 import 'package:flutter/material.dart';
 
@@ -77,7 +79,9 @@ class _HomePageState extends State<HomePage> {
 
   String _curve = 'Default';
   String _backdrop = 'Dark';
-  WipeDirection _direction = WipeDirection.leftToRight;
+  // Null until chosen, so each transition has its own.
+  WipeDirection? _direction;
+  int _random = 0;
   double? _stagger;
   bool _droplets = false;
 
@@ -94,6 +98,7 @@ class _HomePageState extends State<HomePage> {
         Style(
           values: _values[_entry.name]!,
           direction: _direction,
+          random: _random,
           colors: _colors,
           duration: _durations[_entry.name],
           curve: _curves[_curve],
@@ -103,7 +108,10 @@ class _HomePageState extends State<HomePage> {
         ),
       );
 
-  void _select(Entry entry) => setState(() => _entry = entry);
+  void _select(Entry entry) => setState(() {
+        _entry = entry;
+        _random = math.Random().nextInt(slideshowTransitions.length);
+      });
 
   void _reset() {
     setState(() {
@@ -112,7 +120,7 @@ class _HomePageState extends State<HomePage> {
       _palette = 'Original';
       _curve = 'Default';
       _backdrop = 'Dark';
-      _direction = WipeDirection.leftToRight;
+      _direction = null;
       _stagger = null;
       _droplets = false;
     });
@@ -196,6 +204,7 @@ class _HomePageState extends State<HomePage> {
   Widget _library() {
     final theme = Theme.of(context);
     return ListView(
+      key: const ValueKey('library'),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 16),
       children: [
         for (final group in catalog.entries) ...[
@@ -361,16 +370,18 @@ class _HomePageState extends State<HomePage> {
       children: [
         _card('Colors', _colorControls()),
         _card('Motion', [
-          _slider(
-            'Duration (ms)',
-            transition.duration.inMilliseconds.toDouble(),
-            300,
-            4000,
-            (v) => setState(
-              () => _durations[_entry.name] = Duration(milliseconds: v.round()),
+          if (_entry.timed)
+            _slider(
+              'Duration (ms)',
+              transition.duration.inMilliseconds.toDouble(),
+              300,
+              4000,
+              (v) => setState(
+                () =>
+                    _durations[_entry.name] = Duration(milliseconds: v.round()),
+              ),
+              whole: true,
             ),
-            whole: true,
-          ),
           if (_entry.stagger)
             _slider(
               'Color delay',
@@ -400,7 +411,7 @@ class _HomePageState extends State<HomePage> {
                 for (final d in _directions.entries)
                   ButtonSegment(value: d.key, icon: Icon(d.value)),
               ],
-              selected: {_direction},
+              selected: {_direction ?? _entry.defaultDirection},
               onSelectionChanged: (v) => setState(() => _direction = v.first),
             ),
           ],

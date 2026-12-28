@@ -20,7 +20,16 @@ void main() {
     expect(find.text('Page transitions'), findsOneWidget);
 
     for (final entry in entries) {
-      await tester.tap(find.widgetWithText(ListTile, entry.name));
+      final tile = find.widgetWithText(ListTile, entry.name);
+      await tester.scrollUntilVisible(
+        tile,
+        120,
+        scrollable: find.descendant(
+          of: find.byKey(const ValueKey('library')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(tile);
       await _settle(tester);
       // Play it back the other way, then with a preset palette.
       await tester.tap(find.byKey(const ValueKey('stage')));
@@ -30,6 +39,7 @@ void main() {
       await _settle(tester);
       await tester.tap(find.byTooltip('Open full screen'));
       await _settle(tester);
+      // The None entry has no animation but still opens the page.
       await tester.tap(find.text('Back'));
       await _settle(tester);
       expect(tester.takeException(), isNull, reason: entry.name);

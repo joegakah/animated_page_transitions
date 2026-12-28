@@ -98,20 +98,15 @@ class _StageState extends State<Stage> with SingleTickerProviderStateMixin {
                 _toggle();
               },
               child: AbsorbPointer(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const FromPage(),
-                    KeyedSubtree(
-                      key: ValueKey(widget.name),
-                      child: widget.transition.build(
-                        context,
-                        _controller,
-                        _origin,
-                        const ToPage(),
-                      ),
-                    ),
-                  ],
+                child: KeyedSubtree(
+                  key: ValueKey(widget.name),
+                  child: TransitionPreview(
+                    transition: widget.transition,
+                    animation: _controller,
+                    origin: _origin,
+                    from: const FromPage(),
+                    to: const ToPage(),
+                  ),
                 ),
               ),
             ),

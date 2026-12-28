@@ -26,7 +26,8 @@ class Param {
 class Style {
   const Style({
     required this.values,
-    required this.direction,
+    this.direction,
+    this.random = 0,
     this.colors,
     this.duration,
     this.curve,
@@ -36,7 +37,10 @@ class Style {
   });
 
   final Map<String, double> values;
-  final WipeDirection direction;
+  final WipeDirection? direction;
+
+  /// Which effect the Random entry has picked.
+  final int random;
   final List<Color>? colors;
   final Duration? duration;
   final Curve? curve;
@@ -61,6 +65,8 @@ class Entry {
     this.stagger = false,
     this.backdrop = false,
     this.droplets = false,
+    this.timed = true,
+    this.defaultDirection = WipeDirection.leftToRight,
   });
 
   final String name;
@@ -75,6 +81,36 @@ class Entry {
   final bool stagger;
   final bool backdrop;
   final bool droplets;
+
+  /// Whether the duration can be changed.
+  final bool timed;
+
+  /// The direction used until one is chosen.
+  final WipeDirection defaultDirection;
+}
+
+/// An entry for an effect that moves both pages.
+Entry _scene(
+  String name,
+  IconData icon,
+  String blurb,
+  SceneTransition effect, {
+  bool direction = false,
+}) {
+  return Entry(
+    name,
+    icon,
+    blurb,
+    (s) => effect.copyWith(
+      colors: s.colors,
+      duration: s.duration,
+      backdrop: s.backdrop,
+      direction: s.direction,
+    ),
+    direction: direction,
+    defaultDirection: effect.direction,
+    backdrop: true,
+  );
 }
 
 /// The transitions, by group.
@@ -274,6 +310,262 @@ final catalog = <String, List<Entry>>{
       ),
       params: const [Param('strips', 'Shreds', 28, 6, 80, whole: true)],
       backdrop: true,
+    ),
+  ],
+  'Subtle': [
+    _scene(
+      'Fade',
+      Icons.gradient,
+      'Pages cross-fade',
+      const CrossFadeTransition(),
+    ),
+    _scene(
+      'Push',
+      Icons.upload,
+      'The new page pushes the old',
+      const PushTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Split',
+      Icons.vertical_split,
+      'Opens from the middle',
+      const SplitTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Reveal',
+      Icons.visibility_outlined,
+      'Drifts away as it fades',
+      const RevealTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Cut',
+      Icons.content_cut,
+      'Hard cut through black',
+      const CutTransition(),
+    ),
+    _scene(
+      'Random Bars',
+      Icons.bar_chart,
+      'Thin bars at random',
+      const RandomBarsTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Shape',
+      Icons.circle_outlined,
+      'A circle grows from your tap',
+      const ShapeTransition(),
+    ),
+    _scene(
+      'Uncover',
+      Icons.keyboard_double_arrow_left,
+      'The old page slides off',
+      const UncoverTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Cover',
+      Icons.layers,
+      'The new page slides over',
+      const CoverTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Flash',
+      Icons.flash_on,
+      'A burst of light',
+      const FlashTransition(),
+    ),
+  ],
+  'Exciting': [
+    _scene(
+      'Fall Over',
+      Icons.airline_seat_flat,
+      'The old page topples',
+      const FallOverTransition(),
+    ),
+    _scene(
+      'Drape',
+      Icons.checkroom,
+      'Drops in like a sheet',
+      const DrapeTransition(),
+    ),
+    _scene(
+      'Curtains',
+      Icons.theaters,
+      'Curtains draw apart',
+      const CurtainsTransition(),
+    ),
+    _scene(
+      'Wind',
+      Icons.air,
+      'Blown away',
+      const WindTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Prestige',
+      Icons.auto_fix_high,
+      'Whipped away like a cloth',
+      const PrestigeTransition(),
+    ),
+    _scene(
+      'Fracture',
+      Icons.broken_image,
+      'Shatters into shards',
+      const FractureTransition(),
+    ),
+    _scene(
+      'Crush',
+      Icons.compress,
+      'Crumpled and tossed',
+      const CrushTransition(),
+    ),
+    _scene(
+      'Peel Off',
+      Icons.turn_slight_left,
+      'Peeled from the corner',
+      const PeelOffTransition(),
+    ),
+    _scene(
+      'Page Curl',
+      Icons.menu_book,
+      'Turns like a book leaf',
+      const PageCurlTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Aeroplane',
+      Icons.send,
+      'Folds into a paper plane',
+      const AeroplaneTransition(),
+    ),
+    _scene(
+      'Origami',
+      Icons.flutter_dash,
+      'Folds into a bird',
+      const OrigamiTransition(),
+    ),
+    _scene(
+      'Clock',
+      Icons.schedule,
+      'Swept in like a clock hand',
+      const ClockTransition(),
+    ),
+    _scene(
+      'Switch',
+      Icons.swap_horiz,
+      'The pages swap places',
+      const SwitchTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Flip',
+      Icons.flip,
+      'Turns over',
+      const FlipTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Gallery',
+      Icons.photo_library,
+      'Pictures on a wall',
+      const GalleryTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Cube',
+      Icons.view_in_ar,
+      'Sides of a turning cube',
+      const CubeTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Doors',
+      Icons.door_sliding,
+      'Swings open',
+      const DoorsTransition(),
+    ),
+    _scene(
+      'Box',
+      Icons.inventory_2_outlined,
+      'Inside a turning box',
+      const BoxTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Zoom',
+      Icons.zoom_out_map,
+      'Grows from your tap',
+      const ZoomTransition(),
+    ),
+  ],
+  'Dynamic': [
+    _scene(
+      'Pan',
+      Icons.pan_tool_alt,
+      'Pans to the next page',
+      const PanTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Ferris Wheel',
+      Icons.attractions,
+      'Rides round a wheel',
+      const FerrisWheelTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Conveyor',
+      Icons.conveyor_belt,
+      'Rides past on a belt',
+      const ConveyorTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Rotate',
+      Icons.rotate_right,
+      'Turns on a hinge',
+      const RotateTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Window',
+      Icons.window,
+      'Shutters close in',
+      const WindowTransition(),
+    ),
+    _scene(
+      'Orbit',
+      Icons.threed_rotation,
+      'The view circles round',
+      const OrbitTransition(),
+      direction: true,
+    ),
+    _scene(
+      'Fly Through',
+      Icons.flight_takeoff,
+      'Through the old page',
+      const FlyThroughTransition(),
+    ),
+  ],
+  'Other': [
+    Entry(
+      'Random',
+      Icons.casino_outlined,
+      'A different effect each time you pick this',
+      (s) => slideshowTransitions[s.random],
+      timed: false,
+    ),
+    Entry(
+      'None',
+      Icons.block,
+      'No animation at all',
+      (s) => const NoTransition(),
+      timed: false,
     ),
   ],
 };
