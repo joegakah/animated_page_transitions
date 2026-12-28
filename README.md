@@ -232,6 +232,14 @@ To write your own, extend `SceneTransition` and draw the frame in `paint`. `Scen
 | `OrbitTransition` | The view circles round from one page to the next. |
 | `FlyThroughTransition` | The view flies through the old page to reach the new one. |
 
+### Random and none
+
+`randomTransition()` returns one of `slideshowTransitions` at random; call it once per navigation. `NoTransition` shows the new page at once.
+
+```dart
+context.pushAnimated(const NextPage(), transition: randomTransition());
+```
+
 ## Run the example
 
 The example is a small studio: pick a transition, play, loop or scrub it in the preview, and change its colors, motion and shape.

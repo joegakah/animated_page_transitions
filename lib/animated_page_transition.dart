@@ -3,6 +3,7 @@ library;
 
 export 'src/animated_page_route.dart';
 export 'src/animated_transition.dart';
+export 'src/random_transition.dart';
 export 'src/scene.dart';
 export 'src/scene_transition.dart';
 export 'src/transition_preview.dart';
@@ -34,6 +35,7 @@ export 'src/transitions/gallery_transition.dart';
 export 'src/transitions/glitter_transition.dart';
 export 'src/transitions/honeycomb_transition.dart';
 export 'src/transitions/liquid_wave_transition.dart';
+export 'src/transitions/no_transition.dart';
 export 'src/transitions/orbit_transition.dart';
 export 'src/transitions/origami_transition.dart';
 export 'src/transitions/page_curl_transition.dart';

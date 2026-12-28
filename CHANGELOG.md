@@ -17,6 +17,7 @@
 - Add the subtle slideshow effects: `CrossFadeTransition`, `PushTransition`, `SplitTransition`, `RevealTransition`, `CutTransition`, `RandomBarsTransition`, `ShapeTransition`, `UncoverTransition`, `CoverTransition`, `FlashTransition`.
 - Add the exciting slideshow effects: `FallOverTransition`, `DrapeTransition`, `CurtainsTransition`, `WindTransition`, `PrestigeTransition`, `FractureTransition`, `CrushTransition`, `PeelOffTransition`, `PageCurlTransition`, `AeroplaneTransition`, `OrigamiTransition`, `ClockTransition`, `SwitchTransition`, `FlipTransition`, `GalleryTransition`, `CubeTransition`, `DoorsTransition`, `BoxTransition`, `ZoomTransition`.
 - Add the dynamic slideshow effects: `PanTransition`, `FerrisWheelTransition`, `ConveyorTransition`, `RotateTransition`, `WindowTransition`, `OrbitTransition`, `FlyThroughTransition`.
+- Add `randomTransition`, `slideshowTransitions` and `NoTransition`.
 
 ## 0.1.0
 
