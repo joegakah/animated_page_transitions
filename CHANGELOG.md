@@ -5,6 +5,7 @@
 - `ColorWipeTransition` has a `curvature` option to bow the leading edge.
 - Add `LiquidWaveTransition`: liquid rolls in as crests, or rises in spikes with `spikes`, and can throw a spray of droplets with `droplets`. Controls include `waves`, `amplitude`, `spins`.
 - Add `DissolveTransition`: small squares appear in random order.
+- Add `CheckerboardTransition`: squares wipe in, every other one a beat later.
 
 ## 0.1.0
 
