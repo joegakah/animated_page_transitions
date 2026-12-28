@@ -45,6 +45,14 @@ const _kinds = <_Kind>[
   _Kind('Wipe', Icons.format_color_fill, 'Blocks sweep across'),
   _Kind('Wave', Icons.waves, 'Liquid rolls or splashes in'),
   _Kind('Foam', Icons.bubble_chart_outlined, 'Foam splashes down and rises'),
+  _Kind('Dissolve', Icons.blur_on, 'Squares appear at random'),
+  _Kind('Chequerboard', Icons.grid_view, 'Alternating squares wipe in'),
+  _Kind('Blinds', Icons.view_week_outlined, 'Slats open up'),
+  _Kind('Comb', Icons.table_rows_outlined, 'Strips interlock'),
+  _Kind('Honeycomb', Icons.hexagon_outlined, 'Hexagons spin into place'),
+  _Kind('Glitter', Icons.auto_awesome, 'Hexagons flip and glint'),
+  _Kind('Vortex', Icons.cyclone, 'Tiles spiral in'),
+  _Kind('Shred', Icons.content_cut, 'Shreds from top and bottom'),
 ];
 
 const _palettes = <String, List<Color>>{
@@ -80,6 +88,19 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
+/// The one setting each slideshow effect has: its label, default and range.
+const _effects =
+    <String, ({String label, double value, double min, double max})>{
+  'Dissolve': (label: 'Block size', value: 28, min: 8, max: 80),
+  'Chequerboard': (label: 'Columns', value: 8, min: 2, max: 20),
+  'Blinds': (label: 'Slats', value: 8, min: 2, max: 30),
+  'Comb': (label: 'Teeth', value: 10, min: 2, max: 30),
+  'Honeycomb': (label: 'Cell radius', value: 52, min: 24, max: 120),
+  'Glitter': (label: 'Cell radius', value: 26, min: 14, max: 70),
+  'Vortex': (label: 'Tile size', value: 34, min: 20, max: 90),
+  'Shred': (label: 'Shreds', value: 28, min: 6, max: 80),
+};
+
 class _HomePageState extends State<HomePage> {
   // One of the names in [_kinds].
   String _kind = 'Ripple';
@@ -87,23 +108,62 @@ class _HomePageState extends State<HomePage> {
   ColorWipeTransition _wipe = const ColorWipeTransition();
   LiquidWaveTransition _wave = const LiquidWaveTransition();
   FoamSplashTransition _foam = const FoamSplashTransition();
+  final _amounts = {
+    for (final entry in _effects.entries) entry.key: entry.value.value,
+  };
+  // Empty until the duration slider is used, so each effect has its default.
+  final _durations = <String, Duration>{};
   String _palette = 'Ocean';
   String _curve = 'Smooth';
   String _direction = 'Left to right';
 
-  AnimatedTransition get _current => switch (_kind) {
-        'Wipe' => _wipe,
-        'Wave' => _wave,
-        'Foam' => _foam,
-        _ => _ripple,
-      };
+  // Builds the selected slideshow effect from its settings.
+  AnimatedTransition _effect() {
+    final amount = _amounts[_kind]!;
+    final duration = _durations[_kind];
+    final direction = _wipe.direction;
+    return switch (_kind) {
+      'Dissolve' =>
+        DissolveTransition(blockSize: amount).copyWith(duration: duration),
+      'Chequerboard' => CheckerboardTransition(
+          columns: amount.round(),
+          direction: direction,
+        ).copyWith(duration: duration),
+      'Blinds' => BlindsTransition(
+          slats: amount.round(),
+          direction: direction,
+        ).copyWith(duration: duration),
+      'Comb' => CombTransition(teeth: amount.round(), direction: direction)
+          .copyWith(duration: duration),
+      'Honeycomb' =>
+        HoneycombTransition(cellRadius: amount).copyWith(duration: duration),
+      'Glitter' => GlitterTransition(cellRadius: amount, direction: direction)
+          .copyWith(duration: duration),
+      'Vortex' => VortexTransition(tileSize: amount, direction: direction)
+          .copyWith(duration: duration),
+      _ => ShredTransition(strips: amount.round()).copyWith(duration: duration),
+    };
+  }
 
-  List<Color> get _colors => switch (_kind) {
-        'Wipe' => _wipe.colors,
-        'Wave' => _wave.colors,
-        'Foam' => [_foam.color, _foam.borderColor],
-        _ => _ripple.colors,
-      };
+  bool get _isEffect => _effects.containsKey(_kind);
+
+  AnimatedTransition get _current => _isEffect
+      ? _effect()
+      : switch (_kind) {
+          'Wipe' => _wipe,
+          'Wave' => _wave,
+          'Foam' => _foam,
+          _ => _ripple,
+        };
+
+  List<Color> get _colors => _isEffect
+      ? _palettes[_palette]!
+      : switch (_kind) {
+          'Wipe' => _wipe.colors,
+          'Wave' => _wave.colors,
+          'Foam' => [_foam.color, _foam.borderColor],
+          _ => _ripple.colors,
+        };
 
   double get _stagger => switch (_kind) {
         'Wipe' => _wipe.stagger,
@@ -111,7 +171,15 @@ class _HomePageState extends State<HomePage> {
         _ => _ripple.stagger,
       };
 
-  bool get _hasDirection => _kind == 'Wipe' || _kind == 'Wave';
+  bool get _hasDirection => const {
+        'Wipe',
+        'Wave',
+        'Chequerboard',
+        'Blinds',
+        'Comb',
+        'Glitter',
+        'Vortex',
+      }.contains(_kind);
 
   // Duration, easing, block delay and colors are shared by every transition.
   void _setShared({
@@ -121,6 +189,11 @@ class _HomePageState extends State<HomePage> {
     List<Color>? colors,
   }) {
     setState(() {
+      if (duration != null) {
+        for (final name in _effects.keys) {
+          _durations[name] = duration;
+        }
+      }
       _ripple = _ripple.copyWith(
         duration: duration,
         curve: curve,
@@ -354,23 +427,24 @@ class _HomePageState extends State<HomePage> {
 
   List<Widget> _styleControls() {
     return [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final entry in _palettes.entries)
-            ChoiceChip(
-              label: Text(entry.key),
-              avatar: CircleAvatar(backgroundColor: entry.value[1]),
-              showCheckmark: false,
-              selected: _palette == entry.key,
-              onSelected: (_) {
-                _palette = entry.key;
-                _setShared(colors: entry.value);
-              },
-            ),
-        ],
-      ),
+      if (!_isEffect)
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final entry in _palettes.entries)
+              ChoiceChip(
+                label: Text(entry.key),
+                avatar: CircleAvatar(backgroundColor: entry.value[1]),
+                showCheckmark: false,
+                selected: _palette == entry.key,
+                onSelected: (_) {
+                  _palette = entry.key;
+                  _setShared(colors: entry.value);
+                },
+              ),
+          ],
+        ),
       const SizedBox(height: 8),
       if (_hasDirection)
         _dropdownRow('Direction', _direction, _directions.keys, (name) {
@@ -378,7 +452,7 @@ class _HomePageState extends State<HomePage> {
           _setDirection(_directions[name]!);
         }),
       // The foam has its own fall, splash and rise timing.
-      if (_kind != 'Foam')
+      if (_kind != 'Foam' && !_isEffect)
         _dropdownRow('Easing', _curve, _curves.keys, (name) {
           _curve = name!;
           _setShared(curve: _curves[name]);
@@ -395,7 +469,7 @@ class _HomePageState extends State<HomePage> {
         3000,
         (v) => _setShared(duration: Duration(milliseconds: v.round())),
       ),
-      if (_kind != 'Foam')
+      if (_kind != 'Foam' && !_isEffect)
         _slider(
           'Block delay',
           _stagger,
@@ -407,6 +481,18 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<Widget> _shapeControls() {
+    final effect = _effects[_kind];
+    if (effect != null) {
+      return [
+        _slider(
+          effect.label,
+          _amounts[_kind]!,
+          effect.min,
+          effect.max,
+          (v) => setState(() => _amounts[_kind] = v.roundToDouble()),
+        ),
+      ];
+    }
     switch (_kind) {
       case 'Ripple':
         return [
