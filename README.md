@@ -43,6 +43,7 @@ GoRoute(
 
 | `RippleTransition` field | Default | Effect |
 |---|---|---|
+| `DissolveTransition` | Small squares appear in random order | `blockSize` 28 |
 | `colors` | 3 blues and purple | Ring colors and ring count |
 | `duration` | 1100 ms | Speed of push and pop |
 | `curve` | `easeInOutCubic` | Easing of each ring |
@@ -141,6 +142,19 @@ context.pushAnimated(
 | `duration` | 2500 ms | Speed of push and pop |
 
 `tapPosition` is ignored, because the foam always falls from the top. Pop plays the animation backwards.
+
+## Slideshow effects
+
+Transitions modelled on presentation slide effects. Each takes a `duration`, and has a `copyWith`.
+
+```dart
+context.pushAnimated(const NextPage(), transition: const DissolveTransition());
+```
+
+`CombTransition`, `HoneycombTransition`, `GlitterTransition`, `VortexTransition` and `ShredTransition` move pieces of the new page: they draw a snapshot of it while animating, so content that changes on that page is frozen until the transition ends. Pop plays each effect backwards, which is where the old page appears to break apart.
+
+| Transition | Effect | Settings and defaults |
+|---|---|---|
 
 ## Run the example
 
