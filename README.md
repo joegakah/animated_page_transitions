@@ -47,6 +47,7 @@ GoRoute(
 | `CheckerboardTransition` | Squares wipe in, every other one a beat later | `columns` 8, `direction` |
 | `BlindsTransition` | Parallel slats open up | `slats` 8, `direction` |
 | `CombTransition` | Interlocking strips slide in from opposite sides | `teeth` 10, `direction` |
+| `HoneycombTransition` | Hexagons spin into place, spreading from the tap | `cellRadius` 52, `backdrop` |
 | `colors` | 3 blues and purple | Ring colors and ring count |
 | `duration` | 1100 ms | Speed of push and pop |
 | `curve` | `easeInOutCubic` | Easing of each ring |

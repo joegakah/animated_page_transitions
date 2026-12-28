@@ -8,6 +8,7 @@
 - Add `CheckerboardTransition`: squares wipe in, every other one a beat later.
 - Add `BlindsTransition`: parallel slats open up.
 - Add `CombTransition`: interlocking strips slide in from opposite sides.
+- Add `HoneycombTransition`: hexagons spin into place, spreading from the tap.
 
 ## 0.1.0
 

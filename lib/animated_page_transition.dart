@@ -9,5 +9,6 @@ export 'src/transitions/color_wipe_transition.dart';
 export 'src/transitions/comb_transition.dart';
 export 'src/transitions/dissolve_transition.dart';
 export 'src/transitions/foam_splash_transition.dart';
+export 'src/transitions/honeycomb_transition.dart';
 export 'src/transitions/liquid_wave_transition.dart';
 export 'src/transitions/ripple_transition.dart';
