@@ -11,6 +11,10 @@ abstract class AnimatedTransition {
   /// Length of the transition, both push and pop.
   Duration get duration;
 
+  /// Whether the transition also moves the page being left, and so needs a
+  /// picture of it.
+  bool get needsOutgoingPage => false;
+
   /// Animates [child], the new page, as [animation] goes from 0 to 1.
   ///
   /// [origin] is where the user started the transition, or null. Keep the
