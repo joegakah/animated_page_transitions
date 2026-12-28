@@ -9,6 +9,7 @@
 - Add `BlindsTransition`: parallel slats open up.
 - Add `CombTransition`: interlocking strips slide in from opposite sides.
 - Add `HoneycombTransition`: hexagons spin into place, spreading from the tap.
+- Add `GlitterTransition`: small hexagons flip over in a glinting sweep.
 
 ## 0.1.0
 
