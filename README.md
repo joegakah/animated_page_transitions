@@ -220,6 +220,18 @@ To write your own, extend `SceneTransition` and draw the frame in `paint`. `Scen
 | `BoxTransition` | Seen from inside a box that turns to the next wall. |
 | `ZoomTransition` | The new page grows from the tap to fill the screen. |
 
+### Dynamic
+
+| Transition | Effect |
+|---|---|
+| `PanTransition` | The view pans from one page to the next, stepping back on the way. |
+| `FerrisWheelTransition` | The pages ride round a wheel below the screen. |
+| `ConveyorTransition` | The pages ride past on a belt, angled to the viewer. |
+| `RotateTransition` | The old page turns away on a hinge as the new one swings in. |
+| `WindowTransition` | The new page closes in from both sides like window shutters. |
+| `OrbitTransition` | The view circles round from one page to the next. |
+| `FlyThroughTransition` | The view flies through the old page to reach the new one. |
+
 ## Run the example
 
 The example is a small studio: pick a transition, play, loop or scrub it in the preview, and change its colors, motion and shape.
