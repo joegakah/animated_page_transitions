@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Add `SplashTransition`: a cartoon wave rushes in, floods the screen and drains away.
 - Add `FoamSplashTransition`: a streak of foam falls, bursts into two-tone blobs over the screen, then rises and breaks into droplets.
 - Add `ColorWipeTransition` with a `WipeDirection` (left to right, right to left, top to bottom, bottom to top) to choose the sweep direction.
 - `ColorWipeTransition` has a `curvature` option to bow the leading edge.

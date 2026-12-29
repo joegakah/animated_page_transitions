@@ -180,6 +180,12 @@ final catalog = <String, List<Entry>>{
         Param('droplets', 'Droplets', 60, 0, 150, whole: true),
       ],
     ),
+    Entry(
+      'Splash',
+      Icons.tsunami,
+      'A cartoon wave floods the screen',
+      (s) => const SplashTransition().copyWith(duration: s.duration),
+    ),
   ],
   'Patterns': [
     Entry(
