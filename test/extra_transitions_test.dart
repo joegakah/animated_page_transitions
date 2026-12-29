@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:animated_page_transition/animated_page_transition.dart';
+import 'package:page_motion/page_motion.dart';
 
 void main() {
   test('randomTransition picks from the slideshow effects', () {

@@ -1,4 +1,4 @@
-import 'package:animated_page_transition/animated_page_transition.dart';
+import 'package:page_motion/page_motion.dart';
 import 'package:flutter/material.dart';
 
 /// A numeric setting of one transition.
@@ -179,12 +179,6 @@ final catalog = <String, List<Entry>>{
         Param('rim', 'Rim', 0.2, 0, 0.5),
         Param('droplets', 'Droplets', 60, 0, 150, whole: true),
       ],
-    ),
-    Entry(
-      'Splash',
-      Icons.tsunami,
-      'A cartoon wave floods the screen',
-      (s) => const SplashTransition().copyWith(duration: s.duration),
     ),
   ],
   'Patterns': [

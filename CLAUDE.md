@@ -1,9 +1,9 @@
-# animated_page_transition
+# page_motion
 
 Flutter package of animated page transitions. Ripple is the first one.
 
 ## Layout
-- `lib/animated_page_transition.dart`: public exports
+- `lib/page_motion.dart`: public exports
 - `lib/src/animated_transition.dart`: `AnimatedTransition` base class
 - `lib/src/animated_page_route.dart`: route, page and `context.pushAnimated`
 - `lib/src/transitions/`: one file per transition

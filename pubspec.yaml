@@ -1,6 +1,10 @@
-name: animated_page_transition
-description: Customizable animated page transitions for Flutter.
+name: page_motion
+description: >-
+  Customizable animated page transitions for Flutter: ripple, wipe, liquid,
+  splash and slideshow effects, with no third-party dependencies.
 version: 0.1.0
+repository: https://github.com/joegakah/animated_page_transitions
+issue_tracker: https://github.com/joegakah/animated_page_transitions/issues
 
 environment:
   sdk: ^3.5.0

@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:animated_page_transition/animated_page_transition.dart';
-import 'package:animated_page_transition/src/transitions/liquid_layers.dart';
+import 'package:page_motion/page_motion.dart';
+import 'package:page_motion/src/transitions/liquid_layers.dart';
 
 Widget _app(AnimatedTransition transition) {
   return MaterialApp(
