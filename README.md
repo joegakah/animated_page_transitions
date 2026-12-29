@@ -20,7 +20,7 @@ Requires Flutter 3.27 or later.
 
 ```yaml
 dependencies:
-  page_motion: ^0.1.1
+  page_motion: ^0.1.2
 ```
 
 ## Use

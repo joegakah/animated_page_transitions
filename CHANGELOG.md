@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Add a live web demo, linked from the README and pub.dev page.
+
 ## 0.1.1
 
 - The library imports `package:flutter/widgets.dart` instead of the deprecated `package:flutter/material.dart`.
