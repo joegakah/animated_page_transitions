@@ -4,6 +4,8 @@
 
 ![Flutter page transition animations: ripple, liquid wave, cube, page curl, honeycomb and fracture](https://raw.githubusercontent.com/joegakah/animated_page_transitions/main/screenshots/transitions.gif)
 
+**[Try the live demo](https://joegakah.github.io/animated_page_transitions/)** in your browser.
+
 ## Features
 
 - One line to navigate with an animation: `context.pushAnimated(const NextPage())`.
