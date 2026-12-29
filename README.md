@@ -2,9 +2,9 @@
 
 48 customizable page transitions and route animations for Flutter screens: ripple, liquid wave, foam splash, color wipe, 3D cube, page flip and curl, shatter, dissolve and slide effects. They work with `Navigator`, `Navigator.pages` and go_router, and have no third-party runtime dependencies.
 
-![Flutter page transition animations: ripple, liquid wave, cube, page curl, honeycomb and fracture](https://raw.githubusercontent.com/joegakah/animated_page_transitions/main/screenshots/transitions.gif)
+![Flutter page transition animations: ripple, liquid wave, cube, page curl, honeycomb and fracture](https://raw.githubusercontent.com/joegakah/page_motion/main/screenshots/transitions.gif)
 
-**[Try the live demo](https://joegakah.github.io/animated_page_transitions/)** in your browser.
+**[Try the live demo](https://joegakah.github.io/page_motion/)** in your browser.
 
 ## Features
 
