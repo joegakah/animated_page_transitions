@@ -2,7 +2,7 @@ name: page_motion
 description: >-
   48 animated page transitions for Flutter: ripple, liquid, cube, page curl,
   shatter and slide route animations for Navigator and go_router.
-version: 0.1.2
+version: 0.1.3
 homepage: https://joegakah.github.io/page_motion/
 repository: https://github.com/joegakah/page_motion
 issue_tracker: https://github.com/joegakah/page_motion/issues

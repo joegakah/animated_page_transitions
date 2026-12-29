@@ -1,3 +1,7 @@
+## 0.1.3
+
+- Update the repository, demo and image links after renaming the repository to `page_motion`.
+
 ## 0.1.2
 
 - Add a live web demo, linked from the README and pub.dev page.
