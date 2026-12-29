@@ -1,6 +1,6 @@
 # animated_page_transition
 
-Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, a liquid wave that can also splash, and a falling foam splash. No third-party runtime dependencies.
+Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, a liquid wave that can also splash, a falling foam splash and a cartoon wave splash. No third-party runtime dependencies.
 
 ## Install
 
@@ -149,6 +149,27 @@ context.pushAnimated(
 | `duration` | 2500 ms | Speed of push and pop |
 
 `tapPosition` is ignored, because the foam always falls from the top. Pop plays the animation backwards.
+
+## Splash
+
+`SplashTransition` is a cartoon wave. A splash rushes in from the right, throws up foam, floods the screen with streaked water and bubbles, then drains away to reveal the new page. It plays 41 hand-drawn frames as vector shapes, so it stays sharp at any size and needs no asset files.
+
+```dart
+context.pushAnimated(
+  const NextPage(),
+  transition: const SplashTransition(),
+);
+```
+
+| `SplashTransition` field | Default | Effect |
+|---|---|---|
+| `foamColor` | pale aqua | The foam |
+| `shadeColor` | light teal | Shaded side of the foam |
+| `waterColor` | blue teal | Body of the water |
+| `deepColor` | dark teal | Streaks and shadows in the water |
+| `duration` | 2800 ms | Speed of push and pop |
+
+The artwork is 16:9 and covers the screen, so tall screens crop its sides. The view follows the incoming splash, then settles on the middle. `tapPosition` is ignored. Pop plays the animation backwards.
 
 ## Slideshow effects
 

@@ -49,6 +49,7 @@ export 'src/transitions/ripple_transition.dart';
 export 'src/transitions/rotate_transition.dart';
 export 'src/transitions/shape_transition.dart';
 export 'src/transitions/shred_transition.dart';
+export 'src/transitions/splash_transition.dart';
 export 'src/transitions/split_transition.dart';
 export 'src/transitions/switch_transition.dart';
 export 'src/transitions/uncover_transition.dart';
