@@ -1,10 +1,23 @@
 name: page_motion
 description: >-
-  Customizable animated page transitions for Flutter: ripple, wipe, liquid,
-  splash and slideshow effects, with no third-party dependencies.
-version: 0.1.0
+  48 animated page transitions for Flutter: ripple, liquid, cube, page curl,
+  shatter and slide route animations for Navigator and go_router.
+version: 0.1.1
 repository: https://github.com/joegakah/animated_page_transitions
 issue_tracker: https://github.com/joegakah/animated_page_transitions/issues
+
+topics:
+  - animation
+  - page-transition
+  - navigation
+  - routing
+  - ui
+
+screenshots:
+  - description: >-
+      Ripple, liquid wave, cube, page curl, honeycomb and fracture page
+      transitions.
+    path: screenshots/transitions.gif
 
 environment:
   sdk: ^3.5.0

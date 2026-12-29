@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../scene.dart';
 import '../scene_transition.dart';
@@ -72,7 +72,7 @@ class PageCurlTransition extends SceneTransition {
           back,
           s.height,
         ),
-        Paint()..color = Colors.white.withValues(alpha: 0.6),
+        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.6),
       );
     }
   }

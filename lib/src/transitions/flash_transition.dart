@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../scene.dart';
 import '../scene_transition.dart';
@@ -34,7 +34,7 @@ class FlashTransition extends SceneTransition {
     final swapped = s.t >= 0.35;
     s.draw(swapped ? s.to : s.from);
     final light = s.t < 0.35 ? s.t / 0.35 : 1 - s.phase(0.35, 1);
-    final color = s.colors.isEmpty ? Colors.white : s.colors.first;
+    final color = s.colors.isEmpty ? const Color(0xFFFFFFFF) : s.colors.first;
     s.canvas.drawRect(
       s.page,
       Paint()..color = color.withValues(alpha: light.clamp(0.0, 1.0)),

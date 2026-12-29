@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'transitions/color_wipe_transition.dart';
 
@@ -154,8 +154,9 @@ class Scene {
       canvas.drawRect(
         rect,
         Paint()
-          ..color = (shade > 0 ? Colors.black : Colors.white)
-              .withValues(alpha: (shade.abs() * opacity).clamp(0.0, 1.0)),
+          ..color =
+              (shade > 0 ? const Color(0xFF000000) : const Color(0xFFFFFFFF))
+                  .withValues(alpha: (shade.abs() * opacity).clamp(0.0, 1.0)),
       );
     }
     canvas.restore();

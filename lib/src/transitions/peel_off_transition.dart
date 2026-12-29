@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../scene.dart';
 import '../scene_transition.dart';
@@ -59,7 +59,7 @@ class PeelOffTransition extends SceneTransition {
       Path()..addRect(s.page),
       kept,
     ).transform(mirrored.storage);
-    s.canvas.drawShadow(lifted, Colors.black, 10, false);
+    s.canvas.drawShadow(lifted, const Color(0xFF000000), 10, false);
     s.draw(s.from, matrix: mirrored, clip: lifted, shade: -0.75);
   }
 }

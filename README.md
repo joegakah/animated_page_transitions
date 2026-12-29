@@ -1,12 +1,24 @@
-# page_motion
+# page_motion: animated page transitions for Flutter
 
-Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, a liquid wave that can also splash and a falling foam splash. No third-party runtime dependencies.
+48 customizable page transitions and route animations for Flutter screens: ripple, liquid wave, foam splash, color wipe, 3D cube, page flip and curl, shatter, dissolve and slide effects. They work with `Navigator`, `Navigator.pages` and go_router, and have no third-party runtime dependencies.
+
+![Flutter page transition animations: ripple, liquid wave, cube, page curl, honeycomb and fracture](https://raw.githubusercontent.com/joegakah/animated_page_transitions/main/screenshots/transitions.gif)
+
+## Features
+
+- One line to navigate with an animation: `context.pushAnimated(const NextPage())`.
+- Ripples and reveals can start from where the user tapped.
+- Colors, direction, speed and easing are adjustable.
+- 3D and shatter effects that move both the old and new page.
+- Extend `AnimatedTransition` to write your own.
+
+Requires Flutter 3.27 or later.
 
 ## Install
 
 ```yaml
 dependencies:
-  page_motion: ^0.1.0
+  page_motion: ^0.1.1
 ```
 
 ## Use
@@ -28,7 +40,9 @@ GestureDetector(
 );
 ```
 
-With `Navigator.pages` or go_router:
+### go_router and Navigator.pages
+
+Use `AnimatedPage` as a custom page transition:
 
 ```dart
 GoRoute(

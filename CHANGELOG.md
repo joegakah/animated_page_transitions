@@ -1,3 +1,8 @@
+## 0.1.1
+
+- The library imports `package:flutter/widgets.dart` instead of the deprecated `package:flutter/material.dart`.
+- Add pub.dev topics, a screenshot and a clearer description and README.
+
 ## 0.1.0
 
 - First version: `AnimatedTransition`, `RippleTransition`, `AnimatedPageRoute`, `AnimatedPage` and `context.pushAnimated`.

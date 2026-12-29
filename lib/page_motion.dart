@@ -1,4 +1,7 @@
-/// Animated page transitions for Flutter.
+/// Animated page transitions and route animations for Flutter.
+///
+/// Push a screen with `context.pushAnimated`, or use `AnimatedPageRoute` with
+/// `Navigator` and `AnimatedPage` with `Navigator.pages` or go_router.
 library;
 
 export 'src/animated_page_route.dart';

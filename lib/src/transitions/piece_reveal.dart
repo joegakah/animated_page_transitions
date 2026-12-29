@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 
 /// One moving piece of the incoming page.
@@ -61,7 +61,7 @@ class PieceReveal extends StatefulWidget {
     required this.animation,
     required this.pieces,
     required this.child,
-    this.backdrop = Colors.transparent,
+    this.backdrop = const Color(0x00000000),
     this.colors = const [],
   });
 
@@ -232,7 +232,8 @@ class _PiecePainter extends SnapshotPainter {
         canvas.drawRect(
           visible,
           Paint()
-            ..color = (color ?? Colors.white).withValues(alpha: piece.flash),
+            ..color = (color ?? const Color(0xFFFFFFFF))
+                .withValues(alpha: piece.flash),
         );
       }
       canvas.restore();
