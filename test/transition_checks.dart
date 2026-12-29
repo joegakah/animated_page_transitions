@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:animated_page_transition/animated_page_transition.dart';
-import 'package:animated_page_transition/src/transitions/piece_reveal.dart';
+import 'package:page_motion/page_motion.dart';
+import 'package:page_motion/src/transitions/piece_reveal.dart';
 
 const sizes = [Size(400, 800), Size(1200, 700)];
 

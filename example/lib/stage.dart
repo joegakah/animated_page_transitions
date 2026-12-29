@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:animated_page_transition/animated_page_transition.dart';
+import 'package:page_motion/page_motion.dart';
 import 'package:flutter/material.dart';
 
 import 'pages.dart';

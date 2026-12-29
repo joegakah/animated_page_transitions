@@ -1,5 +1,5 @@
-name: animated_page_transition_example
-description: Demo for animated_page_transition.
+name: page_motion_example
+description: Demo for page_motion.
 publish_to: none
 
 environment:
@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  animated_page_transition:
+  page_motion:
     path: ../
 
 dev_dependencies:

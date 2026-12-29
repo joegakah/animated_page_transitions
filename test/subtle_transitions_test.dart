@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:animated_page_transition/animated_page_transition.dart';
+import 'package:page_motion/page_motion.dart';
 
 import 'scene_checks.dart';
 

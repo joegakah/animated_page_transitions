@@ -1,5 +1,5 @@
-import 'package:animated_page_transition_example/catalog.dart';
-import 'package:animated_page_transition_example/main.dart';
+import 'package:page_motion_example/catalog.dart';
+import 'package:page_motion_example/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

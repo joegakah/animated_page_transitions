@@ -1,19 +1,18 @@
-# animated_page_transition
+# page_motion
 
-Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, a liquid wave that can also splash, a falling foam splash and a cartoon wave splash. No third-party runtime dependencies.
+Animated page transitions for Flutter: a wavy multi-color ripple, a directional color wipe, a liquid wave that can also splash and a falling foam splash. No third-party runtime dependencies.
 
 ## Install
 
 ```yaml
 dependencies:
-  animated_page_transition:
-    path: ../animated_page_transition
+  page_motion: ^0.1.0
 ```
 
 ## Use
 
 ```dart
-import 'package:animated_page_transition/animated_page_transition.dart';
+import 'package:page_motion/page_motion.dart';
 
 // From the center
 context.pushAnimated(const NextPage());
@@ -43,14 +42,6 @@ GoRoute(
 
 | `RippleTransition` field | Default | Effect |
 |---|---|---|
-| `DissolveTransition` | Small squares appear in random order | `blockSize` 28 |
-| `CheckerboardTransition` | Squares wipe in, every other one a beat later | `columns` 8, `direction` |
-| `BlindsTransition` | Parallel slats open up | `slats` 8, `direction` |
-| `CombTransition` | Interlocking strips slide in from opposite sides | `teeth` 10, `direction` |
-| `HoneycombTransition` | Hexagons spin into place, spreading from the tap | `cellRadius` 52, `backdrop` |
-| `GlitterTransition` | Small hexagons flip over in a glinting sweep | `cellRadius` 26, `direction` |
-| `VortexTransition` | A cloud of tiles spirals into place | `tileSize` 34, `direction`, `backdrop` |
-| `ShredTransition` | Thin shreds arrive from above and below | `strips` 28, `backdrop` |
 | `colors` | 3 blues and purple | Ring colors and ring count |
 | `duration` | 1100 ms | Speed of push and pop |
 | `curve` | `easeInOutCubic` | Easing of each ring |
@@ -150,27 +141,6 @@ context.pushAnimated(
 
 `tapPosition` is ignored, because the foam always falls from the top. Pop plays the animation backwards.
 
-## Splash
-
-`SplashTransition` is a cartoon wave. A splash rushes in from the right, throws up foam, floods the screen with streaked water and bubbles, then drains away to reveal the new page. It plays 41 hand-drawn frames as vector shapes, so it stays sharp at any size and needs no asset files.
-
-```dart
-context.pushAnimated(
-  const NextPage(),
-  transition: const SplashTransition(),
-);
-```
-
-| `SplashTransition` field | Default | Effect |
-|---|---|---|
-| `foamColor` | pale aqua | The foam |
-| `shadeColor` | light teal | Shaded side of the foam |
-| `waterColor` | blue teal | Body of the water |
-| `deepColor` | dark teal | Streaks and shadows in the water |
-| `duration` | 2800 ms | Speed of push and pop |
-
-The artwork is 16:9 and covers the screen, so tall screens crop its sides. The view follows the incoming splash, then settles on the middle. `tapPosition` is ignored. Pop plays the animation backwards.
-
 ## Slideshow effects
 
 Transitions modelled on presentation slide effects. Each takes a `duration` and a list of `colors`, and has a `copyWith`. `colors` is empty by default.
@@ -189,6 +159,14 @@ context.pushAnimated(
 
 | Transition | Effect | Settings and defaults |
 |---|---|---|
+| `DissolveTransition` | Small squares appear in random order | `blockSize` 28 |
+| `CheckerboardTransition` | Squares wipe in, every other one a beat later | `columns` 8, `direction` |
+| `BlindsTransition` | Parallel slats open up | `slats` 8, `direction` |
+| `CombTransition` | Interlocking strips slide in from opposite sides | `teeth` 10, `direction` |
+| `HoneycombTransition` | Hexagons spin into place, spreading from the tap | `cellRadius` 52, `backdrop` |
+| `GlitterTransition` | Small hexagons flip over in a glinting sweep | `cellRadius` 26, `direction` |
+| `VortexTransition` | A cloud of tiles spirals into place | `tileSize` 34, `direction`, `backdrop` |
+| `ShredTransition` | Thin shreds arrive from above and below | `strips` 28, `backdrop` |
 
 ## Moving both pages
 
@@ -275,7 +253,7 @@ flutter run
 
 1. Create `lib/src/transitions/<name>_transition.dart`.
 2. Extend `AnimatedTransition` and implement `duration` and `build`.
-3. Export it from `lib/animated_page_transition.dart`.
+3. Export it from `lib/page_motion.dart`.
 
 ```dart
 class FadeTransitionEffect extends AnimatedTransition {

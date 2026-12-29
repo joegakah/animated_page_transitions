@@ -1,6 +1,6 @@
-## Unreleased
+## 0.1.0
 
-- Add `SplashTransition`: a cartoon wave rushes in, floods the screen and drains away.
+- First version: `AnimatedTransition`, `RippleTransition`, `AnimatedPageRoute`, `AnimatedPage` and `context.pushAnimated`.
 - Add `FoamSplashTransition`: a streak of foam falls, bursts into two-tone blobs over the screen, then rises and breaks into droplets.
 - Add `ColorWipeTransition` with a `WipeDirection` (left to right, right to left, top to bottom, bottom to top) to choose the sweep direction.
 - `ColorWipeTransition` has a `curvature` option to bow the leading edge.
@@ -14,12 +14,8 @@
 - Add `VortexTransition`: a cloud of tiles spirals into place.
 - Add `ShredTransition`: thin shreds arrive from above and below.
 - The slideshow effects take a list of `colors`.
-- Add `SceneTransition`, for effects that move both pages, and `TransitionPreview`. The minimum Flutter version is now 3.27.
+- Add `SceneTransition`, for effects that move both pages, and `TransitionPreview`. Requires Flutter 3.27 or later.
 - Add the subtle slideshow effects: `CrossFadeTransition`, `PushTransition`, `SplitTransition`, `RevealTransition`, `CutTransition`, `RandomBarsTransition`, `ShapeTransition`, `UncoverTransition`, `CoverTransition`, `FlashTransition`.
 - Add the exciting slideshow effects: `FallOverTransition`, `DrapeTransition`, `CurtainsTransition`, `WindTransition`, `PrestigeTransition`, `FractureTransition`, `CrushTransition`, `PeelOffTransition`, `PageCurlTransition`, `AeroplaneTransition`, `OrigamiTransition`, `ClockTransition`, `SwitchTransition`, `FlipTransition`, `GalleryTransition`, `CubeTransition`, `DoorsTransition`, `BoxTransition`, `ZoomTransition`.
 - Add the dynamic slideshow effects: `PanTransition`, `FerrisWheelTransition`, `ConveyorTransition`, `RotateTransition`, `WindowTransition`, `OrbitTransition`, `FlyThroughTransition`.
 - Add `randomTransition`, `slideshowTransitions` and `NoTransition`.
-
-## 0.1.0
-
-- First version: `AnimatedTransition`, `RippleTransition`, `AnimatedPageRoute`, `AnimatedPage` and `context.pushAnimated`.
